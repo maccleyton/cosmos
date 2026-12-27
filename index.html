@@ -52,6 +52,27 @@
       line-height: 1.65;
     }
 
+    /* Barra de Rolagem Cósmica Personalizada */
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: rgba(245, 185, 66, 0.55) #050814;
+    }
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050814;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(245, 185, 66, 0.72), rgba(56, 189, 248, 0.55));
+      border-radius: 999px;
+      border: 2px solid #050814;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: linear-gradient(180deg, #fde68a, #f5b942);
+    }
+
     a {
       color: inherit;
       text-decoration: none;

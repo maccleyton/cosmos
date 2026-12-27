@@ -6,6 +6,7 @@ import {
   Color3,
   Color4,
   HemisphericLight,
+  DirectionalLight,
   PointLight,
   GlowLayer,
   MeshBuilder,
@@ -14,6 +15,7 @@ import {
   DynamicTexture,
   TransformNode
 } from '@babylonjs/core';
+import { createCelestialMaterial } from './core/ProceduralMaterials.js';
 
 function makeGlowTex(scene, name) {
   const tex = new DynamicTexture(name, 128, scene, false);
@@ -44,15 +46,41 @@ class MiniStage3D {
     this.camera.wheelDeltaPercentage = 0.02;
     this.camera.panningSensibility = 0;
 
+    // Iluminação 3D cinematográfica de 3 pontos (Key solar + Fill suave + Rim azul)
     const hemi = new HemisphericLight('hemi', new Vector3(0, 1, 0), this.scene);
-    hemi.intensity = 0.48;
-    this.light = new PointLight('pt', Vector3.Zero(), this.scene);
-    this.light.intensity = 2.0;
+    hemi.intensity = 0.26;
+    hemi.groundColor = new Color3(0.02, 0.03, 0.08);
 
-    this.glow = new GlowLayer('glow', this.scene, { mainTextureFixedSize: 256, blurKernelSize: 36 });
-    this.glow.intensity = 0.82;
+    const sunKey = new DirectionalLight('sunKey', new Vector3(-0.75, -0.45, 0.55), this.scene);
+    sunKey.intensity = 2.3;
+    sunKey.diffuse = new Color3(1.0, 0.95, 0.86);
+
+    this.light = new PointLight('rimLight', new Vector3(12, 6, -12), this.scene);
+    this.light.intensity = 1.1;
+    this.light.diffuse = new Color3(0.45, 0.75, 1.0);
+
+    this.glow = new GlowLayer('glow', this.scene, { mainTextureFixedSize: 256, blurKernelSize: 42 });
+    this.glow.intensity = 0.65;
 
     this.tex = makeGlowTex(this.scene, 'ptex');
+
+    // Fundo estelar 3D interno para profundidade e paralaxe real ao orbitar!
+    const bgStars = new ParticleSystem('stageStars', 320, this.scene);
+    bgStars.particleTexture = this.tex;
+    bgStars.emitter = Vector3.Zero();
+    bgStars.createSphereEmitter(26, 0.35);
+    bgStars.minSize = 0.06;
+    bgStars.maxSize = 0.22;
+    bgStars.minLifeTime = 9999;
+    bgStars.maxLifeTime = 9999;
+    bgStars.emitRate = 0;
+    bgStars.manualEmitCount = 280;
+    bgStars.minEmitPower = 0;
+    bgStars.maxEmitPower = 0;
+    bgStars.color1 = new Color4(0.95, 0.9, 0.78, 0.85);
+    bgStars.color2 = new Color4(0.55, 0.82, 1.0, 0.8);
+    bgStars.blendMode = ParticleSystem.BLENDMODE_ADD;
+    bgStars.start();
     this.root = null;
     this.particles = [];
     this.updater = null;
@@ -107,11 +135,17 @@ class MiniStage3D {
   mat(name, hex, alpha = 1, wireframe = false) {
     const m = new StandardMaterial(name, this.scene);
     const c = Color3.FromHexString(hex);
-    m.emissiveColor = c.scale(0.95);
+    m.emissiveColor = wireframe ? c.scale(0.85) : c.scale(0.32);
     m.diffuseColor = c;
+    m.specularColor = new Color3(0.45, 0.45, 0.45);
+    m.specularPower = 28;
     m.alpha = alpha;
     m.wireframe = wireframe;
     return m;
+  }
+
+  celestial(name, kind, hex) {
+    return createCelestialMaterial(this.scene, name, kind, hex);
   }
 
   ps(name, count, color1, color2, emitRate = 140, radius = 3.5, power = 1.2) {
@@ -276,8 +310,8 @@ export function mountPhenomenaStage(canvas) {
           { x: 5.7, d: 0.72, col: '#7c2d12' }  // Anã Marrom
         ];
         const meshes = specs.map((s, i) => {
-          const m = MeshBuilder.CreateSphere(`st_${i}`, { diameter: s.d, segments: 24 }, scene);
-          m.material = stage.mat(`stm_${i}`, s.col);
+          const m = MeshBuilder.CreateSphere(`st_${i}`, { diameter: s.d, segments: 28 }, scene);
+          m.material = stage.celestial(`stm_${i}`, 'star', s.col);
           m.position.x = s.x;
           m.parent = root;
           return m;
@@ -380,12 +414,12 @@ export function mountPhenomenaStage(canvas) {
       }
 
       case 'luas': {
-        const host = MeshBuilder.CreateSphere('hostP', { diameter: 3.4, segments: 28 }, scene);
-        host.material = stage.mat('hpm', '#2563eb');
+        const host = MeshBuilder.CreateSphere('hostP', { diameter: 3.4, segments: 32 }, scene);
+        host.material = stage.celestial('hpm', 'earth', '#2563eb');
         host.parent = root;
         const orb = stage.ring('moonOrb', 4.6, '#94a3b8', 0.03, 0.45);
-        const moon = MeshBuilder.CreateIcoSphere('moon', { radius: 0.72, subdivisions: 2 }, scene);
-        moon.material = stage.mat('mm', '#cbd5e1');
+        const moon = MeshBuilder.CreateSphere('moon', { diameter: 1.35, segments: 24 }, scene);
+        moon.material = stage.celestial('mm', 'rock', '#cbd5e1');
         moon.parent = root;
         stage.updater = (dt, el) => {
           host.rotation.y += dt * 0.4;
@@ -399,15 +433,15 @@ export function mountPhenomenaStage(canvas) {
         // Todos os tipos: Rochoso, Oceânico, Gigante Gasoso, Gigante com Anéis, Gigante de Gelo
         stage.camera.radius = 17.5;
         const pSpecs = [
-          { x: -5.2, d: 0.85, col: '#f97316' }, // Rochoso (Marte)
-          { x: -3.2, d: 1.15, col: '#38bdf8' }, // Oceânico/Terra
-          { x: -0.4, d: 2.55, col: '#d97706' }, // Gigante Gasoso (Júpiter)
-          { x: 3.0, d: 2.0, col: '#facc15', rings: true }, // Com Anéis (Saturno)
-          { x: 5.8, d: 1.45, col: '#22d3ee' }   // Gigante de Gelo (Netuno)
+          { x: -5.2, d: 0.9, col: '#e06c38', kind: 'rock' },
+          { x: -3.2, d: 1.2, col: '#38bdf8', kind: 'earth' },
+          { x: -0.4, d: 2.55, col: '#d97706', kind: 'gas' },
+          { x: 3.0, d: 2.0, col: '#facc15', kind: 'gas', rings: true },
+          { x: 5.8, d: 1.45, col: '#22d3ee', kind: 'gas' }
         ];
         const planets = pSpecs.map((p, i) => {
-          const m = MeshBuilder.CreateSphere(`pl_${i}`, { diameter: p.d, segments: 24 }, scene);
-          m.material = stage.mat(`plm_${i}`, p.col);
+          const m = MeshBuilder.CreateSphere(`pl_${i}`, { diameter: p.d, segments: 28 }, scene);
+          m.material = stage.celestial(`plm_${i}`, p.kind, p.col);
           m.position.x = p.x;
           m.parent = root;
           if (p.rings) {
@@ -469,7 +503,7 @@ export function mountPhenomenaStage(canvas) {
 
       case 'asteroides-meteoros': {
         const rock = MeshBuilder.CreatePolyhedron('astMain', { type: 2, size: 1.45 }, scene);
-        rock.material = stage.mat('arm', '#94a3b8');
+        rock.material = stage.celestial('arm', 'rock', '#a8a29e');
         rock.scaling.set(1.3, 0.85, 1.0);
         rock.parent = root;
         const fire = stage.ps('metFire', 450, new Color4(1.0, 0.55, 0.12, 0.9), new Color4(1.0, 0.2, 0.05, 0.7), 160, 1.1, 2.8);
@@ -747,11 +781,11 @@ export function mountPhenomenaStage(canvas) {
 
       case 'colisao-corpos': {
         // Colisão Terra + Theia com anel de detritos incandescentes
-        const p1 = MeshBuilder.CreateSphere('colP1', { diameter: 2.8, segments: 24 }, scene);
-        p1.material = stage.mat('cp1m', '#38bdf8');
+        const p1 = MeshBuilder.CreateSphere('colP1', { diameter: 2.8, segments: 32 }, scene);
+        p1.material = stage.celestial('cp1m', 'earth', '#38bdf8');
         p1.parent = root;
-        const p2 = MeshBuilder.CreateSphere('colP2', { diameter: 1.5, segments: 20 }, scene);
-        p2.material = stage.mat('cp2m', '#ef4444');
+        const p2 = MeshBuilder.CreateSphere('colP2', { diameter: 1.5, segments: 24 }, scene);
+        p2.material = stage.celestial('cp2m', 'rock', '#ef4444');
         p2.parent = root;
         const debris = stage.ring('colDeb', 3.5, '#f97316', 0.22, 0.65);
         stage.ps('colPs', 650, new Color4(1.0, 0.5, 0.1, 0.9), new Color4(1.0, 0.85, 0.35, 0.8), 180, 1.6, 3.6);

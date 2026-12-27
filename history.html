@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Do Big Bang ao Fim do Universo — Modo História Completo</title>
+  <meta name="description" content="Obra completa Do Big Bang ao Fim do Universo — Volume I: A Cronologia do Cosmos, com fundo cósmico WebGL dinâmico." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cosmos: #04060d;
+      --bg-card: rgba(9, 13, 25, 0.78);
+      --bg-card-strong: rgba(7, 10, 20, 0.94);
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --border-gold: rgba(245, 185, 66, 0.45);
+      --gold: #f5b942;
+      --gold-soft: #fde68a;
+      --cyan: #38bdf8;
+      --text-main: #f8fafc;
+      --text-body: #d6deea;
+      --text-muted: #94a3b8;
+
+      --font-display: 'Cinzel', Georgia, serif;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --reader-size: 1.24rem;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-cosmos);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg-cosmos);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    button, a {
+      font-family: inherit;
+      color: inherit;
+      text-decoration: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Fundo WebGL dinâmico fixo em tela cheia */
+    #cosmos-gl {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cosmos-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 40%, transparent 32%, rgba(4, 6, 13, 0.78) 100%),
+        linear-gradient(180deg, rgba(4, 6, 13, 0.65) 0%, transparent 16%, transparent 84%, rgba(4, 6, 13, 0.75) 100%);
+    }
+
+    /* Barra de progresso da leitura no topo */
+    .read-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      z-index: 120;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      box-shadow: 0 0 12px var(--gold);
+      transition: width 0.2s ease;
+    }
+
+    /* HUD Superior */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      padding: 0.75rem 1.4rem;
+      background: rgba(5, 8, 18, 0.74);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hud-brand {
+      min-width: 0;
+    }
+
+    .hud-title {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      color: var(--gold-soft);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-subtitle {
+      font-family: var(--font-mono);
+      font-size: 0.69rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      padding: 0.46rem 0.82rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--text-body);
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      transition: all 0.2s ease;
+    }
+
+    .hud-btn:hover, .hud-btn.active {
+      color: var(--gold-soft);
+      border-color: var(--border-gold);
+      background: rgba(245, 185, 66, 0.14);
+    }
+
+    .hud-btn.game-cta {
+      color: #090d16;
+      font-weight: 600;
+      background: linear-gradient(135deg, #fde68a, #f5b942);
+      border-color: transparent;
+    }
+
+    .hud-btn.game-cta:hover {
+      box-shadow: 0 0 18px rgba(245, 185, 66, 0.45);
+      transform: translateY(-1px);
+    }
+
+    /* Telemetria Cósmica discreta */
+    .telemetry-hud {
+      position: fixed;
+      left: 1.25rem;
+      bottom: 1.25rem;
+      z-index: 50;
+      padding: 0.75rem 1rem;
+      border-radius: 14px;
+      background: rgba(7, 11, 22, 0.76);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      max-width: 240px;
+    }
+
+    .tele-row {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tele-label {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .tele-val {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--gold-soft);
+    }
+
+    /* Palco Editorial Central */
+    .reader-shell {
+      position: relative;
+      z-index: 10;
+      max-width: 840px;
+      margin: 0 auto;
+      padding: 6.2rem 1.4rem 5rem;
+    }
+
+    .book-hero {
+      text-align: center;
+      padding: 2.2rem 2rem;
+      margin-bottom: 1.8rem;
+      border-radius: 22px;
+      background: linear-gradient(150deg, rgba(13, 19, 38, 0.85), rgba(6, 9, 20, 0.9));
+      border: 1px solid rgba(245, 185, 66, 0.32);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .book-hero-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .book-hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.7rem, 3.8vw, 2.55rem);
+      margin-top: 0.5rem;
+      background: linear-gradient(135deg, #fff8dc 0%, #f5b942 55%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .book-hero-stats {
+      margin-top: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* Card de Capítulo */
+    .chapter-card {
+      padding: 2.5rem clamp(1.3rem, 4vw, 3rem);
+      border-radius: 22px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+      margin-bottom: 2rem;
+    }
+
+    .chapter-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.6rem;
+      border-bottom: 1px solid rgba(245, 185, 66, 0.22);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--gold);
+    }
+
+    .chapter-content {
+      font-family: var(--font-serif);
+      font-size: var(--reader-size);
+      line-height: 1.85;
+      color: var(--text-body);
+    }
+
+    .chapter-content .md-h1 {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      line-height: 1.25;
+      color: #fff8e1;
+      margin: 0.4rem 0 1.2rem;
+    }
+
+    .chapter-content .md-h2 {
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      color: var(--gold-soft);
+      margin: 2.1rem 0 0.85rem;
+    }
+
+    .chapter-content .md-h3 {
+      font-family: var(--font-sans);
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--cyan);
+      margin: 1.6rem 0 0.65rem;
+    }
+
+    .chapter-content .md-h4 {
+      font-family: var(--font-sans);
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin: 1.2rem 0 0.5rem;
+    }
+
+    .chapter-content p {
+      margin-bottom: 1.12rem;
+    }
+
+    .chapter-content blockquote {
+      margin: 1.35rem 0;
+      padding: 1rem 1.3rem;
+      border-left: 3px solid var(--gold);
+      border-radius: 0 12px 12px 0;
+      background: rgba(245, 185, 66, 0.08);
+      font-style: italic;
+      color: #fef3c7;
+    }
+
+    .chapter-content blockquote p:last-child {
+      margin-bottom: 0;
+    }
+
+    .chapter-content .editorial-hr {
+      border: none;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(245, 185, 66, 0.4), transparent);
+      margin: 1.8rem 0;
+    }
+
+    .chapter-content .md-list {
+      margin: 0.8rem 0 1.25rem 1.5rem;
+    }
+
+    .chapter-content .md-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    .chapter-content .math-inline {
+      color: #e0f2fe;
+      padding: 0 0.12rem;
+    }
+
+    .chapter-content .math-block {
+      text-align: center;
+      padding: 0.9rem 1.2rem;
+      margin: 1.2rem 0;
+      border-radius: 12px;
+      background: rgba(3, 7, 18, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #e0f2fe;
+      overflow-x: auto;
+    }
+
+    .chapter-content mjx-container {
+      color: #fde68a;
+    }
+
+    .chapter-content code {
+      font-family: var(--font-mono);
+      font-size: 0.84em;
+      padding: 0.12rem 0.35rem;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--gold-soft);
+    }
+
+    .chapter-content .code-block {
+      padding: 1rem 1.2rem;
+      border-radius: 12px;
+      background: rgba(3, 6, 16, 0.88);
+      border: 1px solid var(--border-subtle);
+      overflow-x: auto;
+      margin: 1.2rem 0;
+      font-size: 0.86rem;
+      line-height: 1.55;
+    }
+
+    .chapter-content .table-wrap {
+      overflow-x: auto;
+      margin: 1.4rem 0;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .chapter-content table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-sans);
+      font-size: 0.86rem;
+    }
+
+    .chapter-content th, .chapter-content td {
+      padding: 0.72rem 0.95rem;
+      text-align: left;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .chapter-content th {
+      background: rgba(245, 185, 66, 0.12);
+      color: var(--gold-soft);
+      font-weight: 600;
+    }
+
+    /* Navegação inferior do capítulo */
+    .chapter-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-top: 1.6rem;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.78rem 1.3rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      color: var(--gold-soft);
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: rgba(245, 185, 66, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    /* Drawer do Sumário Completo */
+    .toc-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(2, 4, 12, 0.72);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .toc-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .toc-drawer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 400px;
+      max-width: 92vw;
+      background: var(--bg-card-strong);
+      border-left: 1px solid var(--border-gold);
+      display: flex;
+      flex-direction: column;
+      padding: 1.25rem;
+      gap: 0.9rem;
+    }
+
+    .toc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .toc-header h2 {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      color: var(--gold-soft);
+    }
+
+    .toc-search {
+      width: 100%;
+      padding: 0.62rem 0.9rem;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .toc-search:focus {
+      border-color: var(--gold);
+    }
+
+    .toc-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+      padding-right: 0.25rem;
+    }
+
+    .toc-item {
+      text-align: left;
+      padding: 0.6rem 0.78rem;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      gap: 0.12rem;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+
+    .toc-item:hover {
+      background: rgba(245, 185, 66, 0.1);
+      border-color: rgba(245, 185, 66, 0.25);
+    }
+
+    .toc-item.active {
+      background: rgba(245, 185, 66, 0.18);
+      border-color: var(--border-gold);
+    }
+
+    .toc-item-title {
+      font-size: 0.83rem;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .toc-item-meta {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 1080px) {
+      .telemetry-hud {
+        display: none;
+      }
+    }
+  </style>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)'], ['$', '$']],
+        displayMath: [['\\[', '\\]'], ['$$', '$$']],
+        processEscapes: true
+      },
+      svg: {
+        fontCache: 'global'
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script src="./vendor/mathjax/tex-svg.js"></script>
+</head>
+<body>
+  <div id="read-progress" class="read-progress"></div>
+
+  <!-- Fundo Cósmico WebGL Dinâmico -->
+  <canvas id="cosmos-gl" aria-hidden="true"></canvas>
+  <div class="cosmos-vignette" aria-hidden="true"></div>
+
+  <!-- HUD Superior -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <div class="hud-title">DO BIG BANG AO FIM DO UNIVERSO</div>
+      <div class="hud-subtitle" id="hud-section-indicator">Carregando obra completa...</div>
+    </div>
+    <div class="hud-actions">
+      <button class="hud-btn" id="btn-font-dec" title="Diminuir fonte">A−</button>
+      <button class="hud-btn" id="btn-font-inc" title="Aumentar fonte">A+</button>
+      <button class="hud-btn" id="btn-audio" title="Ativar/Desativar Paisagem Sonora">🔇 Som</button>
+      <button class="hud-btn" id="btn-toc">☰ Sumário Completo</button>
+      <a href="./timeline.html" class="hud-btn game-cta">✦ Jogar em 3D</a>
+      <a href="./index.html" class="hud-btn">⌂ Portal</a>
+    </div>
+  </header>
+
+  <!-- Telemetria Dinâmica do Ato Atual -->
+  <aside class="telemetry-hud" aria-label="Telemetria cósmica da seção atual">
+    <div class="tele-row">
+      <span class="tele-label">Tempo Cósmico</span>
+      <span class="tele-val" id="tele-time">t → 0 s</span>
+    </div>
+    <div class="tele-row">
+      <span class="tele-label">Domínio / Escala</span>
+      <span class="tele-val" id="tele-domain">Potencial Infinito</span>
+    </div>
+    <div class="tele-row">
+      <span class="tele-label">Força Dominante</span>
+      <span class="tele-val" id="tele-force">Simetria Primordial</span>
+    </div>
+  </aside>
+
+  <!-- Leitor da Obra Completa -->
+  <main class="reader-shell">
+    <section class="book-hero">
+      <span class="book-hero-kicker">Volume I • Obra Integral com Fundo Cósmico Dinâmico</span>
+      <h1>A Cronologia do Cosmos</h1>
+      <p class="book-hero-stats" id="book-stats">Carregando índice completo...</p>
+    </section>
+
+    <article class="chapter-card" id="chapter-card">
+      <div class="chapter-meta">
+        <span id="chapter-part-label">Prólogo</span>
+        <span id="chapter-read-stats">Seção 1</span>
+      </div>
+      <div class="chapter-content" id="chapter-content">
+        <p>Carregando texto integral da obra...</p>
+      </div>
+      <div class="chapter-nav">
+        <button class="nav-btn" id="btn-prev">← Seção Anterior</button>
+        <button class="nav-btn" id="btn-open-toc-bottom">☰ Escolher Capítulo</button>
+        <button class="nav-btn" id="btn-next">Próxima Seção →</button>
+      </div>
+    </article>
+  </main>
+
+  <!-- Drawer do Sumário Completo -->
+  <div class="toc-backdrop" id="toc-backdrop">
+    <div class="toc-drawer">
+      <div class="toc-header">
+        <h2>Sumário Completo da Obra</h2>
+        <button class="hud-btn" id="btn-toc-close">✕</button>
+      </div>
+      <input type="search" id="toc-search" class="toc-search" placeholder="Buscar capítulo, parte ou apêndice..." />
+      <div class="toc-list" id="toc-list"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'cosmos_history_reader_v1';
+      let manifest = null;
+      let currentIdx = 0;
+      let fontSizeRem = 1.24;
+
+      // =====================================================================
+      // 1. FUNDO CÓSMICO WEBGL DINÂMICO (Muda de paleta conforme o capítulo!)
+      // =====================================================================
+      const canvas = document.getElementById('cosmos-gl');
+      const targetShader = { colorA: [0.95, 0.78, 0.42], colorB: [0.16, 0.22, 0.45], intensity: 1.15, warp: 0.35 };
+      const currShader = { colorA: [0.95, 0.78, 0.42], colorB: [0.16, 0.22, 0.45], intensity: 1.15, warp: 0.35 };
+
+      function initDynamicBackdrop() {
+        const gl = canvas.getContext('webgl');
+        if (!gl) {
+          initCanvas2DFallback();
+          return;
+        }
+
+        const vsSrc = `
+          attribute vec2 aPos;
+          void main() { gl_Position = vec4(aPos, 0.0, 1.0); }
+        `;
+        const fsSrc = `
+          precision highp float;
+          uniform vec2 uRes;
+          uniform float uTime;
+          uniform vec3 uColA;
+          uniform vec3 uColB;
+          uniform float uIntensity;
+          uniform float uWarp;
+
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+          }
+
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(hash(i + vec2(0.0, 0.0)), hash(i + vec2(1.0, 0.0)), u.x),
+              mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+              u.y
+            );
+          }
+
+          float fbm(vec2 p) {
+            float v = 0.0;
+            float a = 0.5;
+            for (int i = 0; i < 5; i++) {
+              v += a * noise(p);
+              p = p * 2.04 + vec2(1.7, 9.2);
+              a *= 0.5;
+            }
+            return v;
+          }
+
+          void main() {
+            vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+            float t = uTime * 0.07;
+
+            vec2 q = vec2(fbm(uv * 1.6 + vec2(t, -t * 0.6)), fbm(uv * 1.6 + vec2(-t * 0.5, t)));
+            float n = fbm(uv * (1.8 + uWarp) + q * 1.45);
+
+            vec3 col = mix(vec3(0.015, 0.022, 0.055), uColB, smoothstep(0.18, 0.72, n));
+            col = mix(col, uColA, smoothstep(0.48, 0.94, n) * 0.55 * uIntensity);
+
+            // Estrelas finas cintilantes
+            vec2 grid = floor(gl_FragCoord.xy * 0.32);
+            float s = hash(grid);
+            if (s > 0.9945) {
+              float tw = 0.55 + 0.45 * sin(uTime * 2.4 + s * 200.0);
+              col += vec3(1.0, 0.95, 0.84) * tw * 0.75;
+            }
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `;
+
+        const compile = (type, src) => {
+          const sh = gl.createShader(type);
+          gl.shaderSource(sh, src);
+          gl.compileShader(sh);
+          return sh;
+        };
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+        const aPos = gl.getAttribLocation(prog, 'aPos');
+        gl.enableVertexAttribArray(aPos);
+        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+        const uRes = gl.getUniformLocation(prog, 'uRes');
+        const uTime = gl.getUniformLocation(prog, 'uTime');
+        const uColA = gl.getUniformLocation(prog, 'uColA');
+        const uColB = gl.getUniformLocation(prog, 'uColB');
+        const uInt = gl.getUniformLocation(prog, 'uIntensity');
+        const uWarp = gl.getUniformLocation(prog, 'uWarp');
+
+        const resize = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        };
+        window.addEventListener('resize', resize);
+        resize();
+
+        const start = performance.now();
+        const loop = (now) => {
+          for (let i = 0; i < 3; i++) {
+            currShader.colorA[i] += (targetShader.colorA[i] - currShader.colorA[i]) * 0.03;
+            currShader.colorB[i] += (targetShader.colorB[i] - currShader.colorB[i]) * 0.03;
+          }
+          currShader.intensity += (targetShader.intensity - currShader.intensity) * 0.03;
+          currShader.warp += (targetShader.warp - currShader.warp) * 0.03;
+
+          gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.uniform1f(uTime, (now - start) / 1000);
+          gl.uniform3fv(uColA, currShader.colorA);
+          gl.uniform3fv(uColB, currShader.colorB);
+          gl.uniform1f(uInt, currShader.intensity);
+          gl.uniform1f(uWarp, currShader.warp);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+      }
+
+      function initCanvas2DFallback() {
+        const ctx = canvas.getContext('2d');
+        const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+        window.addEventListener('resize', resize);
+        resize();
+        const stars = Array.from({ length: 180 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.4 }));
+        const draw = () => {
+          ctx.fillStyle = '#04060d';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = 'rgba(255,244,214,0.75)';
+          stars.forEach((s) => {
+            ctx.beginPath();
+            ctx.arc(s.x * canvas.width, s.y * canvas.height, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          requestAnimationFrame(draw);
+        };
+        draw();
+      }
+
+      // =====================================================================
+      // 2. ÁUDIO AMBIENTE PROCEDURAL OPCIONAL
+      // =====================================================================
+      let audioCtx = null, osc1 = null, osc2 = null, gainNode = null, audioOn = false;
+      function toggleAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx();
+          gainNode = audioCtx.createGain();
+          gainNode.gain.value = 0.0;
+          const filter = audioCtx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.value = 280;
+          osc1 = audioCtx.createOscillator();
+          osc2 = audioCtx.createOscillator();
+          osc1.type = 'sine';
+          osc2.type = 'triangle';
+          osc1.frequency.value = 65.41;
+          osc2.frequency.value = 98.1;
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gainNode);
+          gainNode.connect(audioCtx.destination);
+          osc1.start();
+          osc2.start();
+        }
+        audioOn = !audioOn;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        gainNode.gain.setTargetAtTime(audioOn ? 0.14 : 0.0, audioCtx.currentTime, 0.25);
+        const btn = document.getElementById('btn-audio');
+        btn.textContent = audioOn ? '🔊 Som' : '🔇 Som';
+        btn.classList.toggle('active', audioOn);
+      }
+
+      function setAudioFreq(freq) {
+        if (!audioCtx || !osc1 || !osc2) return;
+        osc1.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.6);
+        osc2.frequency.setTargetAtTime(freq * 1.5, audioCtx.currentTime, 0.6);
+      }
+
+      // =====================================================================
+      // 3. CARREGADOR DINÂMICO DO LIVRO COMPLETO (100% DO MARKDOWN)
+      // =====================================================================
+      const $ = (id) => document.getElementById(id);
+
+      function applyTheme(theme) {
+        if (!theme) return;
+        targetShader.colorA = theme.colorA;
+        targetShader.colorB = theme.colorB;
+        targetShader.intensity = theme.intensity;
+        targetShader.warp = theme.warp;
+        $('tele-time').textContent = theme.time;
+        $('tele-domain').textContent = theme.domain;
+        $('tele-force').textContent = theme.force;
+        setAudioFreq(theme.freq);
+      }
+
+      function renderToc(filter = '') {
+        if (!manifest) return;
+        const q = filter.trim().toLowerCase();
+        const items = manifest.sections.filter((s) =>
+          !q || s.title.toLowerCase().includes(q) || s.partLabel.toLowerCase().includes(q)
+        );
+        $('toc-list').innerHTML = items.map((s) => `
+          <button class="toc-item ${s.index === currentIdx ? 'active' : ''}" data-idx="${s.index}">
+            <span class="toc-item-title">${s.title}</span>
+            <span class="toc-item-meta">${s.partLabel} • ~${s.readMinutes} min (${s.words.toLocaleString('pt-BR')} palavras)</span>
+          </button>
+        `).join('');
+
+        $('toc-list').querySelectorAll('.toc-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            loadSection(Number(btn.dataset.idx), true);
+            $('toc-backdrop').classList.remove('open');
+          });
+        });
+      }
+
+      async function loadSection(index, scrollTop = true) {
+        if (!manifest) return;
+        currentIdx = Math.max(0, Math.min(manifest.sections.length - 1, index));
+        const meta = manifest.sections[currentIdx];
+
+        $('hud-section-indicator').textContent = `${meta.partLabel} • ${meta.title}`;
+        $('chapter-part-label').textContent = `${meta.partLabel} — Seção ${currentIdx + 1} de ${manifest.totalSections}`;
+        $('chapter-read-stats').textContent = `${meta.words.toLocaleString('pt-BR')} palavras • ~${meta.readMinutes} min de leitura`;
+
+        $('btn-prev').disabled = currentIdx === 0;
+        $('btn-next').disabled = currentIdx === manifest.sections.length - 1;
+
+        applyTheme(manifest.themes[meta.themeIndex]);
+        localStorage.setItem(STORAGE_KEY, String(currentIdx));
+        renderToc($('toc-search').value);
+
+        try {
+          const res = await fetch(meta.file);
+          const data = await res.json();
+          const contentEl = $('chapter-content');
+          contentEl.innerHTML = data.html;
+          if (window.MathJax) {
+            if (window.MathJax.startup && window.MathJax.startup.promise) {
+              await window.MathJax.startup.promise;
+            }
+            if (typeof window.MathJax.typesetClear === 'function') {
+              window.MathJax.typesetClear([contentEl]);
+            }
+            if (typeof window.MathJax.typesetPromise === 'function') {
+              await window.MathJax.typesetPromise([contentEl]);
+            }
+          }
+          if (scrollTop) window.scrollTo({ top: 0, behavior: 'smooth' });
+        } catch (err) {
+          $('chapter-content').innerHTML = `<p>Não foi possível carregar esta seção (${meta.file}). Certifique-se de abrir via servidor local (ex.: http://127.0.0.1:4175/history.html).</p>`;
+        }
+      }
+
+      async function boot() {
+        initDynamicBackdrop();
+
+        try {
+          const res = await fetch('./book-chapters/manifest.json');
+          manifest = await res.json();
+          $('book-stats').textContent =
+            `${manifest.totalSections} Seções Completas • ${manifest.totalWords.toLocaleString('pt-BR')} palavras • ${manifest.totalLines.toLocaleString('pt-BR')} linhas transcritas integralmente`;
+
+          const saved = Number(localStorage.getItem(STORAGE_KEY) || 0);
+          await loadSection(Number.isFinite(saved) ? saved : 0, false);
+        } catch {
+          $('book-stats').textContent = 'Abra via servidor local (http://127.0.0.1:4175/history.html) para carregar a obra completa.';
+        }
+      }
+
+      // Eventos UI
+      $('btn-toc').addEventListener('click', () => $('toc-backdrop').classList.add('open'));
+      $('btn-open-toc-bottom').addEventListener('click', () => $('toc-backdrop').classList.add('open'));
+      $('btn-toc-close').addEventListener('click', () => $('toc-backdrop').classList.remove('open'));
+      $('toc-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'toc-backdrop') $('toc-backdrop').classList.remove('open');
+      });
+      $('toc-search').addEventListener('input', (e) => renderToc(e.target.value));
+      $('btn-prev').addEventListener('click', () => loadSection(currentIdx - 1, true));
+      $('btn-next').addEventListener('click', () => loadSection(currentIdx + 1, true));
+      $('btn-audio').addEventListener('click', toggleAudio);
+
+      $('btn-font-dec').addEventListener('click', () => {
+        fontSizeRem = Math.max(0.96, fontSizeRem - 0.1);
+        document.documentElement.style.setProperty('--reader-size', `${fontSizeRem}rem`);
+      });
+      $('btn-font-inc').addEventListener('click', () => {
+        fontSizeRem = Math.min(1.65, fontSizeRem + 0.1);
+        document.documentElement.style.setProperty('--reader-size', `${fontSizeRem}rem`);
+      });
+
+      window.addEventListener('scroll', () => {
+        const doc = document.documentElement;
+        const pct = (doc.scrollTop / Math.max(1, doc.scrollHeight - doc.clientHeight)) * 100;
+        $('read-progress').style.width = `${Math.min(100, pct)}%`;
+      });
+
+      window.addEventListener('DOMContentLoaded', boot);
+    })();
+  </script>
+</body>
+</html>

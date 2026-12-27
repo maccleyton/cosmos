@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COSMOS — Do Big Bang ao Fim do Universo</title>
+  <meta name="description" content="Portal oficial da obra Do Big Bang ao Fim do Universo — jogue a Cronologia 3D em Babylon.js ou leia a obra integral com fundo WebGL dinâmico." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-void: #03050c;
+      --bg-deep: #070b18;
+      --bg-card: rgba(10, 15, 30, 0.72);
+      --bg-card-hover: rgba(16, 24, 48, 0.88);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-gold: rgba(245, 185, 66, 0.45);
+      --gold: #f5b942;
+      --gold-soft: #fde68a;
+      --cyan: #38bdf8;
+      --violet: #a855f7;
+      --emerald: #10b981;
+      --rose: #fb7185;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+
+      --font-serif: 'Cinzel', Georgia, serif;
+      --font-display: 'Space Grotesk', system-ui, sans-serif;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background: var(--bg-void);
+      overflow-x: hidden;
+      line-height: 1.65;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Fundo Cósmico Interativo em Canvas */
+    #portal-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .portal-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 35%, transparent 30%, rgba(3, 5, 12, 0.82) 100%);
+    }
+
+    /* Navbar fixa com acesso imediato ao Jogo 3D e ao Modo História */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem clamp(1.2rem, 4vw, 3rem);
+      background: rgba(4, 7, 16, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(245, 185, 66, 0.16);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+      font-size: 1.05rem;
+    }
+
+    .nav-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff8dc, #f5b942 55%, #7c2d12 100%);
+      box-shadow: 0 0 16px rgba(245, 185, 66, 0.6);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .nav-links a:hover {
+      color: var(--gold-soft);
+    }
+
+    .nav-ctas {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    /* Botões */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1.45rem;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #090d16;
+      background: linear-gradient(135deg, #fde68a 0%, #f5b942 60%, #d97706 100%);
+      box-shadow: 0 8px 26px rgba(245, 185, 66, 0.34);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 36px rgba(245, 185, 66, 0.55);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.7rem 1.35rem;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(245, 185, 66, 0.32);
+      transition: all 0.22s ease;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--gold);
+      background: rgba(245, 185, 66, 0.14);
+      transform: translateY(-2px);
+    }
+
+    /* Container */
+    .wrapper {
+      position: relative;
+      z-index: 10;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1.2fr 0.85fr;
+      align-items: center;
+      gap: 3rem;
+      padding-top: 6.5rem;
+      padding-bottom: 4rem;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+      padding: 0.36rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      background: rgba(245, 185, 66, 0.08);
+      margin-bottom: 1.2rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2.3rem, 5vw, 3.8rem);
+      line-height: 1.1;
+      margin-bottom: 1.1rem;
+      background: linear-gradient(135deg, #fff9e6 0%, #fde68a 42%, #f5b942 78%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-lead {
+      font-size: 1.06rem;
+      color: var(--text-secondary);
+      max-width: 580px;
+      margin-bottom: 1.8rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.8rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .stat-num {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+    }
+
+    .stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .hero-cover-wrap {
+      position: relative;
+      display: flex;
+      justify-content: center;
+    }
+
+    .hero-cover-glow {
+      position: absolute;
+      inset: 10%;
+      background: radial-gradient(circle, rgba(245, 185, 66, 0.35), rgba(56, 189, 248, 0.14) 55%, transparent 75%);
+      filter: blur(42px);
+      z-index: 0;
+    }
+
+    .hero-cover {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 380px;
+      border-radius: 20px;
+      border: 1px solid rgba(245, 185, 66, 0.48);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 40px rgba(245, 185, 66, 0.18);
+      will-change: transform;
+    }
+
+    /* Seções */
+    .section {
+      padding: 5.2rem 0;
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 3.2rem;
+    }
+
+    .section-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 3.4vw, 2.5rem);
+      color: #fff8e1;
+      margin: 0.45rem 0 0.75rem;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    /* Cards de Acesso Principal (Jogo 3D vs Modo História) */
+    .modes-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.6rem;
+    }
+
+    .mode-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.2rem;
+      padding: 2.2rem;
+      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(14, 20, 42, 0.84), rgba(6, 10, 22, 0.92));
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(14px);
+      transition: transform 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-gold);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.6), 0 0 34px rgba(245, 185, 66, 0.14);
+    }
+
+    .mode-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .mode-card h3 {
+      font-family: var(--font-serif);
+      font-size: 1.55rem;
+      color: #fff8e1;
+      margin-top: 0.3rem;
+    }
+
+    .mode-card p {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+    }
+
+    .mode-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.28rem 0.62rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      color: #bae6fd;
+    }
+
+    /* Grid das 8 Eras */
+    .eras-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.15rem;
+    }
+
+    .era-card {
+      padding: 1.35rem;
+      border-radius: 18px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .era-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--border-gold);
+      background: var(--bg-card-hover);
+    }
+
+    .era-roman {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--gold);
+      letter-spacing: 0.1em;
+    }
+
+    .era-card h4 {
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      color: #fff8e1;
+    }
+
+    .era-card p {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Grid dos 4 Finais Dinâmicos */
+    .endings-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.15rem;
+    }
+
+    .ending-card {
+      padding: 1.45rem;
+      border-radius: 18px;
+      background: rgba(10, 15, 30, 0.78);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .ending-card h4 {
+      font-family: var(--font-serif);
+      font-size: 1.08rem;
+      color: var(--gold-soft);
+    }
+
+    .ending-card p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    /* ========================================================================
+       LABORATÓRIOS 3D DO PORTAL (ESTRUTURAS, CORPOS CELESTES E COMPOSIÇÃO)
+       ======================================================================== */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 1.5rem;
+      align-items: stretch;
+    }
+
+    .stage-3d-box {
+      position: relative;
+      min-height: 390px;
+      border-radius: 22px;
+      overflow: hidden;
+      background: #040712;
+      border: 1px solid rgba(245, 185, 66, 0.34);
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.62), inset 0 0 40px rgba(56, 189, 248, 0.08);
+    }
+
+    .stage-3d-canvas {
+      width: 100%;
+      height: 100%;
+      min-height: 390px;
+      display: block;
+      outline: none;
+      cursor: grab;
+    }
+
+    .stage-3d-badge {
+      position: absolute;
+      top: 0.85rem;
+      left: 0.95rem;
+      z-index: 5;
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      background: rgba(5, 9, 22, 0.82);
+      border: 1px solid rgba(245, 185, 66, 0.35);
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--gold-soft);
+      pointer-events: none;
+    }
+
+    .stage-controls-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1.65rem;
+      border-radius: 22px;
+      background: rgba(10, 15, 30, 0.82);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(14px);
+    }
+
+    .selector-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .tab-pill {
+      padding: 0.44rem 0.82rem;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-pill:hover {
+      border-color: var(--gold);
+      color: var(--gold-soft);
+    }
+
+    .tab-pill.active {
+      color: #090d16;
+      font-weight: 600;
+      background: linear-gradient(135deg, #fde68a, #f5b942);
+      border-color: transparent;
+    }
+
+    .metric-big-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.65rem;
+    }
+
+    .metric-big-btn {
+      text-align: left;
+      padding: 0.85rem 0.9rem;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .metric-big-btn.active, .metric-big-btn:hover {
+      border-color: var(--gold);
+      background: rgba(245, 185, 66, 0.14);
+    }
+
+    .metric-big-val {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+    }
+
+    .metric-big-lbl {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 0.18rem;
+    }
+
+    .info-specs {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--cyan);
+    }
+
+    .info-highlights {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.42rem;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .info-highlights li {
+      padding-left: 0.7rem;
+      border-left: 2px solid var(--gold);
+    }
+
+    .comp-bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      overflow: hidden;
+      margin-top: 0.35rem;
+    }
+
+    .comp-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Gráfico Donut Clássico de Composição Cósmica */
+    .donut-row {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .cosmos-donut {
+      width: 132px;
+      height: 132px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: conic-gradient(
+        var(--violet) 0% 68.3%,
+        var(--cyan) 68.3% 95.1%,
+        var(--gold) 95.1% 100%
+      );
+      box-shadow: 0 0 30px rgba(168, 85, 247, 0.25);
+    }
+
+    .cosmos-donut-hole {
+      width: 86px;
+      height: 86px;
+      border-radius: 50%;
+      background: #070b18;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.25rem;
+    }
+
+    .donut-pct {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--violet);
+      line-height: 1.1;
+    }
+
+    .donut-lbl {
+      font-size: 0.62rem;
+      color: var(--text-muted);
+      line-height: 1.2;
+      margin-top: 0.15rem;
+    }
+
+    .group-switch {
+      display: flex;
+      gap: 0.55rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .group-btn {
+      flex: 1;
+      padding: 0.55rem 0.9rem;
+      border-radius: 12px;
+      font-family: var(--font-display);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .group-btn.active {
+      color: #090d16;
+      background: linear-gradient(135deg, #fde68a, #f5b942);
+      border-color: transparent;
+    }
+
+    @media (max-width: 960px) {
+      .stage-grid {
+        grid-template-columns: 1fr;
+      }
+      .metric-big-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Rodapé */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 2.8rem 0 3.5rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.4rem;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--gold-soft);
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    @media (max-width: 980px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding-top: 7.5rem;
+      }
+      .hero-lead {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero-actions, .hero-stats {
+        justify-content: center;
+      }
+      .nav-links {
+        display: none;
+      }
+      .modes-grid {
+        grid-template-columns: 1fr;
+      }
+      .eras-grid, .endings-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .eras-grid, .endings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="portal-canvas" aria-hidden="true"></canvas>
+  <div class="portal-vignette" aria-hidden="true"></div>
+
+  <!-- Navegação Superior -->
+  <header class="navbar">
+    <a href="#topo" class="nav-brand">
+      <span class="nav-orb"></span>
+      <span>COSMOS</span>
+    </a>
+    <nav class="nav-links">
+      <a href="#estruturas">Estruturas 3D</a>
+      <a href="#fenomenos">Corpos Celestes 3D</a>
+      <a href="#composicao">Composição 3D</a>
+      <a href="#eras">As 8 Eras</a>
+    </nav>
+    <div class="nav-ctas">
+      <a href="./history.html" class="btn-secondary">📖 História</a>
+      <a href="./timeline.html" class="btn-primary">✦ Jogar 3D</a>
+    </div>
+  </header>
+
+  <main id="topo" class="wrapper">
+    <!-- Hero Cinematográfico -->
+    <section class="hero">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">Uma Jornada Integrada pela Física, Química e Biologia</span>
+        <h1 class="hero-title">Do Big Bang ao Fim do Universo</h1>
+        <p class="hero-lead">
+          Explore <strong>13,8 bilhões de anos</strong> de história cósmica em dois formatos conectados: um <strong>jogo 3D jogável em Babylon.js</strong> onde suas decisões calibram o destino do universo, e a <strong>obra literária integral</strong> com fundo cósmico dinâmico e equações em LaTeX.
+        </p>
+        <div class="hero-actions">
+          <a href="./timeline.html" class="btn-primary">✦ Iniciar Jogo 3D (Timeline)</a>
+          <a href="./history.html" class="btn-secondary">📖 Ler Obra Completa (História)</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <span class="stat-num">8 Eras 3D</span>
+            <span class="stat-label">Com Vitória e Falha</span>
+          </div>
+          <div>
+            <span class="stat-num">4 Finais</span>
+            <span class="stat-label">Consequência dos Parâmetros</span>
+          </div>
+          <div>
+            <span class="stat-num">67 Seções</span>
+            <span class="stat-label">200 mil palavras em LaTeX</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-cover-wrap">
+        <div class="hero-cover-glow"></div>
+        <img src="./01. A Cronologia do Cosmos.png" alt="Capa do livro Do Big Bang ao Fim do Universo" class="hero-cover" id="hero-cover" />
+      </div>
+    </section>
+
+    <!-- Os Dois Modos Principais -->
+    <section id="modos" class="section">
+      <div class="section-head reveal">
+        <span class="section-kicker">Escolha sua Travessia</span>
+        <h2 class="section-title">Jogue a Física ou Leia a Crônica Completa</h2>
+        <p class="section-desc">
+          O universo inteiro conectado em um único ecossistema: interaja com as forças fundamentais em 3D ou mergulhe nas 41.717 linhas da obra original.
+        </p>
+      </div>
+
+      <div class="modes-grid">
+        <a href="./timeline.html" class="mode-card reveal">
+          <div>
+            <span class="mode-badge">Experiência Interativa 3D • Babylon.js + Anime.js</span>
+            <h3>✦ Jogo 3D — A Cronologia Jogável</h3>
+            <p style="margin-top:0.65rem;">
+              Comece no silêncio do Vácuo Quântico, calibre a Energia de Planck para detonar o Big Bang, evite o Big Crunch, forje núcleos, acenda estrelas, configure o Meteoro de Chicxulub (massa, composição, ângulo e velocidade) e descubra qual dos 4 Finais o seu universo alcançará.
+            </p>
+          </div>
+          <div>
+            <div class="mode-tags" style="margin-bottom:1.1rem;">
+              <span class="tag">Ignição do Big Bang</span>
+              <span class="tag">Simulador do Meteoro</span>
+              <span class="tag">12 Colapsos Possíveis</span>
+              <span class="tag">Áudio Procedural</span>
+            </div>
+            <span class="btn-primary">Entrar no Jogo 3D →</span>
+          </div>
+        </a>
+
+        <a href="./history.html" class="mode-card reveal">
+          <div>
+            <span class="mode-badge">Obra Integral • WebGL Dinâmico + MathJax SVG</span>
+            <h3>📖 Modo História — O Livro Completo</h3>
+            <p style="margin-top:0.65rem;">
+              Leia a transcrição 100% integral de <em>Do Big Bang ao Fim do Universo — Volume I</em>: Prólogo, 11 Partes, 42 Capítulos, Epílogo e todos os Apêndices, acompanhados por um fundo WebGL que muda de cor e atmosfera conforme você atravessa as eras.
+            </p>
+          </div>
+          <div>
+            <div class="mode-tags" style="margin-bottom:1.1rem;">
+              <span class="tag">41.717 Linhas Integrais</span>
+              <span class="tag">Equações LaTeX SVG</span>
+              <span class="tag">Sumário com Busca</span>
+              <span class="tag">Fundo WebGL Vivo</span>
+            </div>
+            <span class="btn-secondary">Abrir Modo História →</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 1. ESTRUTURAS E ESCALAS DO UNIVERSO EM 3D -->
+    <section id="estruturas" class="section">
+      <div class="section-head reveal">
+        <span class="section-kicker">Estruturas &amp; Escalas do Cosmos • Babylon.js 3D</span>
+        <h2 class="section-title">A Arquitetura do Universo Observável</h2>
+        <p class="section-desc">
+          Explore em 3D as três grandes grandezas do cosmos. Clique nos indicadores abaixo e arraste o modelo 3D para orbitar.
+        </p>
+      </div>
+
+      <div class="stage-grid reveal">
+        <div class="stage-3d-box">
+          <span class="stage-3d-badge" id="struct-badge">3D INTERATIVO • Cone de Expansão (13,8 bi anos)</span>
+          <canvas id="canvas-structures" class="stage-3d-canvas"></canvas>
+        </div>
+
+        <div class="stage-controls-card">
+          <div class="metric-big-row">
+            <button class="metric-big-btn active" data-struct="age">
+              <span class="metric-big-val">13,8 bi</span>
+              <span class="metric-big-lbl">Anos de idade estimada</span>
+            </button>
+            <button class="metric-big-btn" data-struct="diameter">
+              <span class="metric-big-val">93 bi al</span>
+              <span class="metric-big-lbl">Diâmetro do universo observável</span>
+            </button>
+            <button class="metric-big-btn" data-struct="galaxies">
+              <span class="metric-big-val">~2 tri</span>
+              <span class="metric-big-lbl">Galáxias estimadas no cosmos</span>
+            </button>
+          </div>
+
+          <div>
+            <h3 id="struct-title" style="font-family:var(--font-serif);font-size:1.35rem;color:#fff8e1;margin-bottom:0.45rem;">
+              13,8 Bilhões de Anos — Expansão do Espaço-Tempo
+            </h3>
+            <p id="struct-desc" style="font-size:0.9rem;color:var(--text-secondary);">
+              Desde a singularidade primordial e a inflação cósmica até a era atual de expansão acelerada impulsionada pela energia escura, cada anel 3D representa uma época da história cósmica.
+            </p>
+          </div>
+
+          <ul id="struct-highlights" class="info-highlights">
+            <li>Medida com precisão pelo satélite Planck através da Radiação Cósmica de Fundo (13,787 ± 0,020 bi anos).</li>
+            <li>Nos últimos ~5 bilhões de anos, a energia escura passou a acelerar a taxa de expansão.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. FENÔMENOS E CORPOS CELESTES EM 3D (27 MODELOS COMPLETOS) -->
+    <section id="fenomenos" class="section">
+      <div class="section-head reveal">
+        <span class="section-kicker">Enciclopédia Interativa • 27 Modelos 3D Fidedignos em Babylon.js</span>
+        <h2 class="section-title">Corpos Celestes e Fenômenos Cósmicos</h2>
+        <p class="section-desc">
+          Alterne entre <strong>16 Categorias de Corpos Celestes</strong> e <strong>11 Fenômenos Cósmicos</strong> — arraste para orbitar e dê zoom em cada estrutura 3D.
+        </p>
+      </div>
+
+      <div class="stage-grid reveal">
+        <div class="stage-3d-box">
+          <span class="stage-3d-badge" id="phenom-badge">3D INTERATIVO • Estrelas (Todos os Tipos e Tamanhos)</span>
+          <canvas id="canvas-phenomena" class="stage-3d-canvas"></canvas>
+        </div>
+
+        <div class="stage-controls-card">
+          <div>
+            <div class="group-switch">
+              <button class="group-btn active" id="grp-bodies">✦ Corpos Celestes (16)</button>
+              <button class="group-btn" id="grp-phenomena">⚡ Fenômenos Cósmicos (11)</button>
+            </div>
+            <div class="selector-tabs" id="phenom-tabs"></div>
+          </div>
+
+          <div>
+            <span id="phenom-cat" class="era-roman">CORPOS CELESTES</span>
+            <h3 id="phenom-title" style="font-family:var(--font-serif);font-size:1.38rem;color:#fff8e1;margin:0.2rem 0 0.4rem;">Estrelas (Todos os Tipos e Tamanhos)</h3>
+            <p id="phenom-desc" style="font-size:0.88rem;color:var(--text-secondary);"></p>
+          </div>
+
+          <div class="info-specs">
+            <span>Escala: <strong id="phenom-scale"></strong></span>
+            <span>Referência: <strong id="phenom-dist"></strong></span>
+          </div>
+
+          <ul id="phenom-highlights" class="info-highlights"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. COMPOSIÇÃO DO UNIVERSO EM 3D + GRÁFICO DONUT -->
+    <section id="composicao" class="section">
+      <div class="section-head reveal">
+        <span class="section-kicker">Anatomia Cósmica • Gráfico Donut + Palco 3D Interativo</span>
+        <h2 class="section-title">Composição do Universo</h2>
+        <p class="section-desc">
+          A matéria visível que forma estrelas, planetas e vida representa menos de 5% do cosmos. Explore cada componente no gráfico Donut e no modelo 3D.
+        </p>
+      </div>
+
+      <div class="stage-grid reveal">
+        <div class="stage-3d-box">
+          <span class="stage-3d-badge" id="comp-badge">3D INTERATIVO • Energia Escura (68,3%)</span>
+          <canvas id="canvas-composition" class="stage-3d-canvas"></canvas>
+        </div>
+
+        <div class="stage-controls-card">
+          <div class="donut-row">
+            <div class="cosmos-donut" aria-label="Gráfico de Composição do Universo">
+              <div class="cosmos-donut-hole">
+                <span id="donut-pct" class="donut-pct">68,3%</span>
+                <span id="donut-lbl" class="donut-lbl">Energia Escura</span>
+              </div>
+            </div>
+            <div style="flex:1;min-width:180px;">
+              <div class="selector-tabs" id="comp-tabs">
+                <button class="tab-pill active" data-comp="energia-escura">Energia Escura (68,3%)</button>
+                <button class="tab-pill" data-comp="materia-escura">Matéria Escura &amp; Halos (26,8%)</button>
+                <button class="tab-pill" data-comp="materia-barionica">Matéria Bariônica (4,9%)</button>
+                <button class="tab-pill" data-comp="teia-cosmica">Teia Cósmica</button>
+                <button class="tab-pill" data-comp="antimateria">Antimatéria</button>
+              </div>
+              <div class="comp-bar-track" style="margin-top:0.8rem;">
+                <div id="comp-bar-fill" class="comp-bar-fill" style="width:68.3%;background:var(--violet);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 id="comp-title" style="font-family:var(--font-serif);font-size:1.35rem;color:#fff8e1;margin-bottom:0.35rem;">Energia Escura</h3>
+            <p id="comp-desc" style="font-size:0.88rem;color:var(--text-secondary);">
+              Uma forma misteriosa de energia intrínseca ao próprio tecido do espaço-tempo que exerce uma pressão negativa, impulsionando a expansão acelerada do universo desde há cerca de 5 bilhões de anos.
+            </p>
+          </div>
+
+          <ul id="comp-facts" class="info-highlights">
+            <li>Descoberta em 1998 através da medição do brilho de supernovas Tipo Ia distantes.</li>
+            <li>No modelo 3D, a malha geodésica violeta ilustra a pressão negativa expandindo o espaço-tempo.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- As 8 Grandes Eras -->
+    <section id="eras" class="section">
+      <div class="section-head reveal">
+        <span class="section-kicker">Linha do Tempo Interativa</span>
+        <h2 class="section-title">As 8 Grandes Eras Jogáveis</h2>
+        <p class="section-desc">
+          Cada era possui física, cena 3D, riscos e condições de colapso próprias. Clique em qualquer card para iniciar o jogo.
+        </p>
+      </div>
+
+      <div class="eras-grid">
+        <a href="./timeline.html" class="era-card reveal">
+          <span class="era-roman">ERA I • 10⁻⁴³ s</span>
+          <h4>Big Bang e Inflação</h4>
+          <p>Calibre a Densidade de Planck na zona crítica (68%–92%) e separe as 4 forças fundamentais.</p>
+        </a>
+        <a href="./timeline.html" class="era-card reveal">
+          <span class="era-roman">ERA II • 1 s — 20 min</span>
+          <h4>Nucleossíntese Primordial</h4>
+          <p>Funda prótons e nêutrons em Deutério, Hélio e Lítio antes que o plasma primordial esfrie.</p>
+        </a>
+        <a href="./timeline.html" class="era-card reveal">
+          <span class="era-roman">ERA III • 380.000 anos</span>
+          <h4>Recombinação e Luz</h4>
+          <p>Capture elétrons livres, dissipe a névoa opaca e libere a Radiação Cósmica de Fundo.</p>
+        </a>
+        <a href="./timeline.html" class="era-card reveal">
+          <span class="era-roman">ERA IV • 200 Ma</span>
+          <h4>Primeiras Estrelas</h4>
+          <p>Acenda gigantes População III e detone a Supernova que forja carbono, oxigênio e ferro.</p>
+        </a>
+        <a href="./timeline.html" class="era-card reveal">
+          <span class="era-roman">ERA V • Há 4,6 bi</span>
+          <h4>Sistema Solar</h4>
+          <p>Consolide as órbitas planetárias e destrua asteroides errantes para proteger a Zona Habitável.</p>
+        </a>
+        <a href="./timeline.html" class="era-card reveal">
+          <span class="era-roman">ERA VI • Há 4,0 bi</span>
+          <h4>Origem da Vida</h4>
+          <p>Sintetize os 6 blocos orgânicos primordiais para construir a Dupla Hélice de DNA 3D.</p>
+        </a>
+        <a href="./timeline.html" class="era-card reveal">
+          <span class="era-roman">ERA VII • 66 Ma — Hoje</span>
+          <h4>Meteoro &amp; Consciência</h4>
+          <p>Parametrize massa, composição, ângulo e velocidade do Meteoro de Chicxulub e desperte a mente.</p>
+        </a>
+        <a href="./timeline.html" class="era-card reveal">
+          <span class="era-roman">ERA VIII • 10¹⁰ — 10¹⁰⁰⁺</span>
+          <h4>Futuro Cósmico</h4>
+          <p>Preserve os 6 Fótons de Memória diante do Buraco Negro Supermassivo e descubra seu Final.</p>
+        </a>
+      </div>
+    </section>
+
+    <!-- Os 4 Finais Dinâmicos -->
+    <section id="finais" class="section">
+      <div class="section-head reveal">
+        <span class="section-kicker">Consequências da sua Jornada</span>
+        <h2 class="section-title">4 Finais Possíveis do Universo</h2>
+        <p class="section-desc">
+          O desfecho da Era VIII não é fixo: ele emerge diretamente da sua calibração de Planck, da estabilidade mantida nas eras e do impacto de Chicxulub.
+        </p>
+      </div>
+
+      <div class="endings-grid">
+        <div class="ending-card reveal">
+          <span class="era-roman" style="color:var(--gold);">DENSIDADE ALTA (68–75%)</span>
+          <h4>Big Bounce</h4>
+          <p>A gravidade vence a expansão e contrai o cosmos de volta a uma singularidade dourada que reinicia o ciclo.</p>
+        </div>
+        <div class="ending-card reveal">
+          <span class="era-roman" style="color:var(--cyan);">EXPANSÃO ACELERADA (&gt;84%)</span>
+          <h4>Big Freeze</h4>
+          <p>A constante cosmológica domina; estrelas se apagam e buracos negros evaporam por radiação Hawking.</p>
+        </div>
+        <div class="ending-card reveal">
+          <span class="era-roman" style="color:var(--rose);">ALTA ENTROPIA / COLAPSOS</span>
+          <h4>Big Rip</h4>
+          <p>A energia fantasma cresce sem limite, rasgando galáxias e o próprio tecido do espaço-tempo.</p>
+        </div>
+        <div class="ending-card reveal">
+          <span class="era-roman" style="color:var(--emerald);">SINTONIA FINA SUPREMA</span>
+          <h4>Equilíbrio Harmonioso</h4>
+          <p>Final secreto: precisão cirúrgica no Big Bang e em Chicxulub permite à consciência transcender o cosmos.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Rodapé -->
+    <footer class="footer">
+      <div class="footer-links">
+        <a href="./timeline.html">✦ Jogar Cronologia 3D</a>
+        <a href="./history.html">📖 Ler Modo História Completo</a>
+        <a href="#topo">↑ Voltar ao Topo</a>
+      </div>
+      <p>Do Big Bang ao Fim do Universo — Cleyton D. Macedo • Compreender o cosmos é compreender nossa própria origem.</p>
+    </footer>
+  </main>
+
+  <script type="module">
+    import { animate, stagger } from './game/vendor/anime/anime.esm.min.js';
+
+    // 1. Campo estelar + nebulosa interativa no canvas
+    const canvas = document.getElementById('portal-canvas');
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0;
+    let mouseX = 0.5, mouseY = 0.5;
+
+    const stars = Array.from({ length: 240 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      z: Math.random() * 0.9 + 0.1,
+      r: Math.random() * 1.6 + 0.4,
+      tw: Math.random() * Math.PI * 2,
+      hue: Math.random() > 0.72 ? '#fde68a' : Math.random() > 0.45 ? '#bae6fd' : '#ffffff'
+    }));
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX / Math.max(1, w);
+      mouseY = e.clientY / Math.max(1, h);
+    });
+
+    function drawBg(t) {
+      ctx.fillStyle = '#03050c';
+      ctx.fillRect(0, 0, w, h);
+
+      // Nebulosa dourada e ciano suave reagindo ao mouse
+      const g1 = ctx.createRadialGradient(
+        w * (0.28 + (mouseX - 0.5) * 0.08),
+        h * (0.28 + (mouseY - 0.5) * 0.08),
+        20,
+        w * 0.3,
+        h * 0.3,
+        w * 0.55
+      );
+      g1.addColorStop(0, 'rgba(245, 185, 66, 0.14)');
+      g1.addColorStop(0.5, 'rgba(168, 85, 247, 0.07)');
+      g1.addColorStop(1, 'rgba(3, 5, 12, 0)');
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, w, h);
+
+      const g2 = ctx.createRadialGradient(
+        w * (0.76 - (mouseX - 0.5) * 0.08),
+        h * (0.68 - (mouseY - 0.5) * 0.08),
+        20,
+        w * 0.75,
+        h * 0.7,
+        w * 0.5
+      );
+      g2.addColorStop(0, 'rgba(56, 189, 248, 0.12)');
+      g2.addColorStop(1, 'rgba(3, 5, 12, 0)');
+      ctx.fillStyle = g2;
+      ctx.fillRect(0, 0, w, h);
+
+      // Estrelas com parallax suave
+      stars.forEach((s) => {
+        const px = ((s.x + (mouseX - 0.5) * 0.03 * s.z + 1) % 1) * w;
+        const py = ((s.y + (mouseY - 0.5) * 0.03 * s.z + 1) % 1) * h;
+        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 0.0008 + s.tw));
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.hue;
+        ctx.beginPath();
+        ctx.arc(px, py, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(drawBg);
+    }
+    requestAnimationFrame(drawBg);
+
+    // 2. Animações de entrada cinematográficas com Anime.js v4 local
+    animate('.hero-copy > *', {
+      opacity: [0, 1],
+      translateY: [22, 0],
+      delay: stagger(90),
+      duration: 780,
+      ease: 'outExpo'
+    });
+
+    animate('#hero-cover', {
+      opacity: [0, 1],
+      scale: [0.92, 1],
+      duration: 950,
+      ease: 'outExpo'
+    });
+
+    // Flutuação suave contínua na capa do livro
+    animate('#hero-cover', {
+      translateY: [-8, 8],
+      duration: 3600,
+      alternate: true,
+      loop: true,
+      ease: 'inOutSine'
+    });
+
+    // 3. Revelação escalonada no scroll
+    const io = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+        if (visible.length) {
+          animate(visible, {
+            opacity: [0, 1],
+            translateY: [24, 0],
+            delay: stagger(70),
+            duration: 700,
+            ease: 'outExpo'
+          });
+          visible.forEach((el) => io.unobserve(el));
+        }
+      },
+      { threshold: 0.14 }
+    );
+
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  </script>
+
+  <!-- Módulo 3D Babylon.js dos Laboratórios do Portal -->
+  <script type="module">
+    import {
+      mountStructuresStage,
+      mountPhenomenaStage,
+      mountCompositionStage
+    } from './game/dist-portal/portal3d.js';
+
+    // 1. Estruturas do Universo
+    const structData = {
+      age: {
+        badge: '3D INTERATIVO • Cone de Expansão (13,8 bi anos)',
+        title: '13,8 Bilhões de Anos — Expansão do Espaço-Tempo',
+        desc: 'Desde a singularidade primordial e a inflação cósmica até a era atual de expansão acelerada impulsionada pela energia escura, cada anel 3D representa uma época da história cósmica.',
+        highlights: [
+          'Medida com precisão pelo satélite Planck através da Radiação Cósmica de Fundo (13,787 ± 0,020 bi anos).',
+          'Nos últimos ~5 bilhões de anos, a energia escura passou a acelerar a taxa de expansão.'
+        ]
+      },
+      diameter: {
+        badge: '3D INTERATIVO • Universo Observável (93 bi anos-luz)',
+        title: '93 Bilhões de Anos-Luz — Horizonte Cósmico',
+        desc: 'Embora o universo tenha 13,8 bilhões de anos, a expansão contínua do espaço esticou a distância atual até a luz mais antiga que nos alcança para um raio de 46,5 bilhões de anos-luz.',
+        highlights: [
+          'A esfera externa marca a superfície de último espalhamento da Radiação Cósmica de Fundo.',
+          'O que está além desse horizonte cósmico se afasta mais rápido que a luz devido à expansão métrica.'
+        ]
+      },
+      galaxies: {
+        badge: '3D INTERATIVO • Teia Cósmica (~2 Trilhões de Galáxias)',
+        title: '~2 Trilhões de Galáxias — Superaglomerados e Filamentos',
+        desc: 'Em grandes escalas, as galáxias não estão espalhadas ao acaso: elas se organizam em filamentos luminosos de matéria e matéria escura ao redor de imensos vazios cósmicos.',
+        highlights: [
+          'Estimativa revisada a partir de campos profundos do Hubble e observações do James Webb.',
+          'Nossa Via Láctea integra o superaglomerado Laniakea, com cerca de 100.000 galáxias vizinhas.'
+        ]
+      }
+    };
+
+    const structStage = mountStructuresStage(document.getElementById('canvas-structures'));
+    document.querySelectorAll('[data-struct]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-struct]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const key = btn.dataset.struct;
+        const d = structData[key];
+        structStage.show(key);
+        document.getElementById('struct-badge').textContent = d.badge;
+        document.getElementById('struct-title').textContent = d.title;
+        document.getElementById('struct-desc').textContent = d.desc;
+        document.getElementById('struct-highlights').innerHTML = d.highlights.map((h) => `<li>${h}</li>`).join('');
+      });
+    });
+
+    // 2. Catálogo Completo: 16 Corpos Celestes + 11 Fenômenos Cósmicos
+    const catalogData = [
+      // CORPOS CELESTES (16)
+      { id: 'estrelas', group: 'bodies', label: 'Estrelas (Tipos)', cat: 'CORPOS CELESTES', title: 'Estrelas (Todos os Tipos e Tamanhos)', dist: 'Espectro O, B, A, F, G, K, M', scale: 'Anã Branca → Supergigante Azul', desc: 'Reatores de fusão nuclear em equilíbrio hidrostático. No modelo 3D: Supergigante Azul, Gigante Vermelha, Anã Amarela (Sol), Anã Vermelha, Anã Branca e Anã Marrom em escala comparativa.', highlights: ['Supergigantes azuis vivem poucos milhões de anos; anãs vermelhas podem brilhar por trilhões de anos.', 'Forjam elementos químicos do Hélio ao Ferro em seus núcleos.'] },
+      { id: 'nebulosas', group: 'bodies', label: 'Nebulosas', cat: 'CORPOS CELESTES', title: 'Nebulosas (Ex.: Órion M42)', dist: '1.344 anos-luz', scale: '24 anos-luz de diâmetro', desc: 'Imensas nuvens interestelares de gás ionizado e poeira que atuam como berçários estelares ou remanescentes brilhantes de estrelas antigas.', highlights: ['Abrigam o Aglomerado do Trapézio e centenas de discos protoplanetários.', 'Massa típica de milhares de sóis em hidrogênio molecular.'] },
+      { id: 'pilares-criacao', group: 'bodies', label: 'Pilares da Criação', cat: 'CORPOS CELESTES', title: 'Pilares da Criação (M16)', dist: '6.500 anos-luz', scale: '~5 anos-luz de altura', desc: 'Colunas monumentais de gás e poeira na Nebulosa da Águia esculpidas pela radiação ultravioleta de estrelas recém-nascidas.', highlights: ['Imortalizados pelos telescópios Hubble e James Webb.', 'Glóbulos gasosos densos nos topos dão origem a novas estrelas.'] },
+      { id: 'galaxias', group: 'bodies', label: 'Galáxias', cat: 'CORPOS CELESTES', title: 'Galáxias (Espiral, Elíptica & Irregular)', dist: 'Andrômeda M31: 2,54 Ma-l', scale: '100–220 mil anos-luz', desc: 'Ilhas cósmicas contendo de milhões a trilhões de estrelas, gás, poeira e matéria escura orbitando um buraco negro supermassivo central.', highlights: ['Andrômeda e a Via Láctea se fundirão em cerca de 4,5 bilhões de anos.', 'Braços espirais são ondas de densidade onde nascem estrelas jovens azuis.'] },
+      { id: 'constelacoes', group: 'bodies', label: 'Constelações', cat: 'CORPOS CELESTES', title: 'Constelações em Profundidade 3D (Órion)', dist: '240 a 1.300 anos-luz', scale: 'Perspectiva Celeste 3D', desc: 'Padrões aparentes vistos da Terra, mas cujas estrelas ocupam distâncias completamente diferentes no espaço tridimensional — gire o modelo 3D para ver a profundidade real!', highlights: ['Betelgeuse (supergigante vermelha) e Rigel (supergigante azul) estão a centenas de anos-luz de distância entre si.', 'A UAI reconhece oficialmente 88 constelações cobrindo toda a esfera celeste.'] },
+      { id: 'luas', group: 'bodies', label: 'Luas', cat: 'CORPOS CELESTES', title: 'Luas (Satélites Naturais)', dist: 'Lua: 384.400 km', scale: 'De km a mundos oceânicos', desc: 'Corpos rochosos ou congelados orbitando planetas. Podem estabilizar o eixo planetário (como a nossa Lua) ou abrigar oceanos subterrâneos (como Europa e Encélado).', highlights: ['A Lua terrestre estabiliza a inclinação da Terra, moderando o clima por bilhões de anos.', 'Forças de maré aquecem o interior de luas ao redor de gigantes gasosos.'] },
+      { id: 'planetas', group: 'bodies', label: 'Planetas (Tipos)', cat: 'CORPOS CELESTES', title: 'Planetas (Todos os Tipos e Tamanhos)', dist: 'Sistema Solar & Exoplanetas', scale: 'Rochosos → Gigantes Gasosos', desc: 'No modelo 3D comparativo: Planeta Rochoso (Marte), Mundo Oceânico (Terra/TRAPPIST-1e), Gigante Gasoso (Júpiter), Gigante com Anéis (Saturno) e Gigante de Gelo (Netuno).', highlights: ['Mais de 5.800 exoplanetas já foram confirmados fora do Sistema Solar.', 'A distância à estrela define a Zona Habitável onde água líquida pode existir.'] },
+      { id: 'sistema-planetario', group: 'bodies', label: 'Sistema Planetário', cat: 'CORPOS CELESTES', title: 'Sistema Planetário', dist: 'Zona Habitável em destaque', scale: 'Unidades Astronômicas (UA)', desc: 'Conjunto de planetas, luas, asteroides e cometas gravitacionalmente ligados a uma ou mais estrelas, obedecendo às leis de Kepler.', highlights: ['O anel verde no modelo 3D destaca a Zona Habitável (Cachinhos Dourados).', 'Planetas internos são rochosos; externos acumulam grandes envelopes de gás e gelo.'] },
+      { id: 'cometas', group: 'bodies', label: 'Cometas', cat: 'CORPOS CELESTES', title: 'Cometas', dist: 'Nuvem de Oort / Cinturão de Kuiper', scale: 'Núcleo de km • Cauda de milhões de km', desc: 'Corpos primitivos de gelo, poeira e compostos orgânicos. Ao se aproximar do Sol, desenvolvem coma luminosa e dupla cauda (iônica azul e de poeira dourada).', highlights: ['A cauda sempre aponta na direção oposta à estrela devido ao vento solar.', 'Trouxeram parte da água e moléculas orgânicas à Terra primitiva.'] },
+      { id: 'asteroides-meteoros', group: 'bodies', label: 'Asteroides & Meteoros', cat: 'CORPOS CELESTES', title: 'Asteroides, Meteoros e Meteoritos', dist: 'Órbitas internas e cruzadoras', scale: 'De metros a centenas de km', desc: 'Restos rochosos e metálicos da formação planetária. No espaço são asteroides; ao incandescer na atmosfera tornam-se meteoros; ao atingir o solo, meteoritos.', highlights: ['Ricos em silicatos, ferro-níquel e carbono primitivo.', 'Impactos moldam a evolução geológica e biológica de planetas (como Chicxulub).'] },
+      { id: 'cinturao-asteroides', group: 'bodies', label: 'Cinturão de Asteroides', cat: 'CORPOS CELESTES', title: 'Cinturão de Asteroides', dist: '2,2 a 3,2 UA (entre Marte e Júpiter)', scale: 'Milhões de corpos orbitais', desc: 'Região toroidal povoada por planetesimais que a gravidade ressonante de Júpiter impediu de se fundir em um único planeta.', highlights: ['Abriga o planeta anão Ceres, além de Vesta, Pallas e Hígia.', 'Guarda o registro químico preservado do nascimento do Sistema Solar.'] },
+      { id: 'disco-protoplanetario', group: 'bodies', label: 'Disco Protoplanetário', cat: 'CORPOS CELESTES', title: 'Disco Protoestelar & Protoplanetário', dist: 'Berçários estelares jovens', scale: 'Centenas de UA', desc: 'Disco denso e giratório de gás e poeira ao redor de uma protoestrela com jatos bipolares, onde grãos colidem e crescem até formar planetas.', highlights: ['A conservação do momento angular achata a nuvem em colapso num disco.', 'Observado diretamente em alta resolução pelo radiotelescópio ALMA.'] },
+      { id: 'estrela-neutrons', group: 'bodies', label: 'Nêutrons / Pulsar / Magnetar', cat: 'CORPOS CELESTES', title: 'Estrela de Nêutrons, Pulsar, Magnetar e Milissegundos', dist: 'Remanescentes de supernovas', scale: '~20 km • 1,4–2,1 massas solares', desc: 'Matéria degenerada ultradensa com variantes extremas: Pulsares (faróis de rádio), Magnetares (campos magnéticos colossais) e Pulsares de Milissegundos (giram centenas de vezes por segundo!).', highlights: ['Uma colher de chá de sua matéria pesa bilhões de toneladas.', 'Pulsares de milissegundos são os relógios naturais mais precisos do universo.'] },
+      { id: 'buraco-negro-quasar', group: 'bodies', label: 'Buraco Negro & Quasar', cat: 'CORPOS CELESTES', title: 'Buraco Negro (Sagitário A* / M87*) & Quasar', dist: 'Núcleos Galácticos', scale: 'De massas estelares a bilhões de sóis', desc: 'Região onde a gravidade curva o espaço-tempo a ponto de nem a luz escapar. Quando alimentado por grandes fluxos de gás, brilha como um Quasar mais luminoso que galáxias inteiras.', highlights: ['Anel de fótons e sombra fotografados pelo Event Horizon Telescope.', 'Jatos relativísticos podem se estender por milhares de anos-luz.'] },
+      { id: 'halos-gravitacionais', group: 'bodies', label: 'Halos Gravitacionais', cat: 'CORPOS CELESTES', title: 'Halos Gravitacionais de Matéria Escura', dist: 'Envolvendo todas as galáxias', scale: 'Centenas de milhares de anos-luz', desc: 'Imensos envelopes esféricos de matéria escura cuja gravidade sustenta o disco visível das galáxias e produz lentes gravitacionais.', highlights: ['Explicam por que estrelas nas bordas galácticas orbitam muito mais rápido que o previsto pela massa visível.', 'Atuam como berços gravitacionais onde a matéria bariônica condensa.'] },
+      { id: 'teia-cosmica', group: 'bodies', label: 'Teia Cósmica', cat: 'CORPOS CELESTES', title: 'Teia Cósmica (Filamentos & Vazios)', dist: 'Macroestrutura Universal', scale: 'Centenas de milhões de anos-luz', desc: 'Rede tridimensional de filamentos gravitacionais de matéria escura e hidrogênio ligando superaglomerados galácticos em torno de vastos vazios.', highlights: ['Maior arquitetura organizada do universo observável.', 'Cresceu a partir de flutuações quânticas amplificadas pela inflação cósmica.'] },
+
+      // FENÔMENOS CÓSMICOS (11)
+      { id: 'supernova', group: 'phenomena', label: 'Supernova', cat: 'FENÔMENOS CÓSMICOS', title: 'Supernova', dist: 'Fim de estrelas massivas', scale: 'Brilho de uma galáxia inteira', desc: 'Explosão cataclísmica que marca a morte de estrelas massivas ou anãs brancas em acreção, espalhando carbono, oxigênio e ferro pelo meio interestelar.', highlights: ['Forja e semeia os elementos que formam planetas rochosos e seres vivos.', 'Deixa como remanescente uma estrela de nêutrons ou buraco negro.'] },
+      { id: 'kilonova', group: 'phenomena', label: 'Kilonova', cat: 'FENÔMENOS CÓSMICOS', title: 'Kilonova (Fusão de Estrelas de Nêutrons)', dist: 'GW170817: 130 Ma-l', scale: 'Ondas Gravitacionais + Processo-r', desc: 'Colisão espiral de duas estrelas de nêutrons que emite ondas gravitacionais e sintetiza a maior parte do ouro, platina e urânio do universo.', highlights: ['Primeira detecção conjunta de luz e ondas gravitacionais em 2017 (LIGO/Virgo).', 'Mil vezes mais brilhante que uma nova comum.'] },
+      { id: 'hipernova', group: 'phenomena', label: 'Hipernova', cat: 'FENÔMENOS CÓSMICOS', title: 'Hipernova & Explosão de Raios Gama (GRB)', dist: 'Estrelas ultramassivas (> 30 M☉)', scale: '10–100× mais energética que uma supernova', desc: 'Colapso rotacional extremo de uma estrela supermassiva em buraco negro, lançando jatos bipolares de raios gama visíveis através de bilhões de anos-luz.', highlights: ['Um dos eventos mais energéticos desde o Big Bang.', 'Jatos relativísticos perfuram o envelope estelar a 99,9% da velocidade da luz.'] },
+      { id: 'vento-solar', group: 'phenomena', label: 'Vento Solar', cat: 'FENÔMENOS CÓSMICOS', title: 'Vento Solar & Magnetosfera', dist: 'Heliosfera completa', scale: '300 a 800 km/s', desc: 'Fluxo contínuo de prótons e elétrons ejetados pela coroa estelar. Ao atingir planetas magnetizados, esculpe a magnetosfera e acende auroras polares.', highlights: ['A magnetosfera terrestre desvia o vento solar, protegendo nossa atmosfera.', 'Em Marte, a perda do campo magnético permitiu ao vento solar erodir a atmosfera.'] },
+      { id: 'ejecao-coronal', group: 'phenomena', label: 'Ejeção Coronal (CME)', cat: 'FENÔMENOS CÓSMICOS', title: 'Ejeção de Massa Coronal (CME)', dist: 'Coroa Solar', scale: 'Bilhões de toneladas de plasma', desc: 'Ruptura explosiva de arcos magnéticos solares que arremessa bolhas colossais de plasma magnetizado a milhares de km/s pelo espaço interplanetário.', highlights: ['Causa tempestades geomagnéticas e auroras intensas em baixas latitudes.', 'Pode afetar satélites, comunicações de rádio e redes elétricas.'] },
+      { id: 'campos-magneticos', group: 'phenomena', label: 'Campos Magnéticos', cat: 'FENÔMENOS CÓSMICOS', title: 'Campos Magnéticos Cósmicos', dist: 'De planetas a galáxias', scale: 'Dínamos planetários e estelares', desc: 'Linhas de força geradas por fluidos condutores em rotação (efeito dínamo) que canalizam jatos astrofísicos, protegem biosferas e aprisionam radiação.', highlights: ['Presentes em planetas, estrelas, discos de acreção e braços galácticos.', 'Os cinturões de Van Allen são partículas presas pelo campo magnético terrestre.'] },
+      { id: 'radiacao', group: 'phenomena', label: 'Radiação', cat: 'FENÔMENOS CÓSMICOS', title: 'Radiação & Espectro Eletromagnético', dist: 'Todo o espaço-tempo', scale: 'Rádio → Visível → Raios-X → Gama', desc: 'Ondas eletromagnéticas que transportam energia e informação à velocidade da luz (c), desde a Radiação Cósmica de Fundo em micro-ondas até fótons gama.', highlights: ['Cada faixa do espectro revela camadas distintas do universo (Hubble, JWST, Chandra).', 'Viaja no vácuo a exatamente 299.792.458 m/s.'] },
+      { id: 'raios-cosmicos', group: 'phenomena', label: 'Raios Cósmicos', cat: 'FENÔMENOS CÓSMICOS', title: 'Raios Cósmicos Ultrarrelativísticos', dist: 'Origem galáctica e extragaláctica', scale: 'Energias até > 10²⁰ eV', desc: 'Prótons e núcleos atômicos acelerados por ondas de choque de supernovas e núcleos galácticos ativos a velocidades quase iguais à da luz.', highlights: ['Ao atingir a alta atmosfera terrestre, geram cascatas de partículas secundárias.', 'Induzem mutações genéticas naturais e produzem carbono-14 na atmosfera.'] },
+      { id: 'blazares', group: 'phenomena', label: 'Blazares', cat: 'FENÔMENOS CÓSMICOS', title: 'Blazares', dist: 'Galáxias ativas distantes', scale: 'Jato apontado diretamente para a Terra', desc: 'Quasares extremos cujo jato relativístico está alinhado quase frontalmente com a nossa linha de visão, amplificando drasticamente seu brilho por efeito Doppler relativístico.', highlights: ['Fontes naturais de neutrinos de altíssima energia (observatório IceCube).', 'Apresentam variabilidade luminosa rápida em escalas de horas ou dias.'] },
+      { id: 'colisao-corpos', group: 'phenomena', label: 'Colisão de Corpos', cat: 'FENÔMENOS CÓSMICOS', title: 'Colisão de Corpos Celestes (Ex.: Terra + Theia)', dist: 'Sistemas jovens & galáxias', scale: 'De meteoros a fusões planetárias', desc: 'Impactos gigantescos que esculpem mundos — como a colisão oblíqua entre a proto-Terra e Theia há 4,5 bilhões de anos que lançou detritos em órbita e formou a Lua.', highlights: ['Impulsiona o crescimento planetário durante a fase de acreção.', 'Colisões de galáxias desencadeiam surtos intensos de formação estelar.'] },
+      { id: 'disco-acrecao', group: 'phenomena', label: 'Disco de Acreção', cat: 'FENÔMENOS CÓSMICOS', title: 'Disco de Acreção Relativístico', dist: 'Ao redor de buracos negros e estrelas', scale: 'Milhões de Kelvin por fricção', desc: 'Matéria em espiral kepleriana diferencial caindo em um objeto compacto. O atrito interno aquece o gás a milhões de graus, emitindo raios-X e luz intensa.', highlights: ['Motor mais eficiente do universo: converte até ~40% da massa em energia (E = mc²).', 'Partes internas giram muito mais rápido e mais quentes (azul-branco) que as externas.'] }
+    ];
+
+    const phenomStage = mountPhenomenaStage(document.getElementById('canvas-phenomena'));
+    const tabsEl = document.getElementById('phenom-tabs');
+    let activeGroup = 'bodies';
+
+    function selectCatalogItem(id) {
+      const d = catalogData.find((x) => x.id === id);
+      if (!d) return;
+      phenomStage.show(d.id);
+      document.getElementById('phenom-badge').textContent = `3D INTERATIVO • ${d.title}`;
+      document.getElementById('phenom-cat').textContent = d.cat;
+      document.getElementById('phenom-title').textContent = d.title;
+      document.getElementById('phenom-desc').textContent = d.desc;
+      document.getElementById('phenom-dist').textContent = d.dist;
+      document.getElementById('phenom-scale').textContent = d.scale;
+      document.getElementById('phenom-highlights').innerHTML = d.highlights.map((h) => `<li>${h}</li>`).join('');
+      tabsEl.querySelectorAll('.tab-pill').forEach((b) => b.classList.toggle('active', b.dataset.id === id));
+    }
+
+    function renderCatalogTabs(group) {
+      activeGroup = group;
+      document.getElementById('grp-bodies').classList.toggle('active', group === 'bodies');
+      document.getElementById('grp-phenomena').classList.toggle('active', group === 'phenomena');
+      const items = catalogData.filter((x) => x.group === group);
+      tabsEl.innerHTML = items.map((item, idx) =>
+        `<button class="tab-pill ${idx === 0 ? 'active' : ''}" data-id="${item.id}">${item.label}</button>`
+      ).join('');
+      tabsEl.querySelectorAll('.tab-pill').forEach((btn) => {
+        btn.addEventListener('click', () => selectCatalogItem(btn.dataset.id));
+      });
+      if (items[0]) selectCatalogItem(items[0].id);
+    }
+
+    document.getElementById('grp-bodies').addEventListener('click', () => renderCatalogTabs('bodies'));
+    document.getElementById('grp-phenomena').addEventListener('click', () => renderCatalogTabs('phenomena'));
+    renderCatalogTabs('bodies');
+
+    // 3. Composição do Universo
+    const compData = {
+      'energia-escura': {
+        badge: '3D INTERATIVO • Energia Escura (68,3%)',
+        title: 'Energia Escura',
+        pct: '68,3%',
+        width: '68.3%',
+        color: '#a855f7',
+        desc: 'Uma forma misteriosa de energia intrínseca ao próprio tecido do espaço-tempo que exerce pressão negativa, impulsionando a expansão acelerada do universo há ~5 bilhões de anos.',
+        facts: [
+          'Descoberta em 1998 através da medição do brilho de supernovas Tipo Ia distantes.',
+          'No modelo 3D, a malha geodésica violeta ilustra a pressão negativa expandindo o espaço-tempo.'
+        ]
+      },
+      'materia-escura': {
+        badge: '3D INTERATIVO • Halos de Matéria Escura (26,8%)',
+        title: 'Matéria Escura & Halos Gravitacionais',
+        pct: '26,8%',
+        width: '26.8%',
+        color: '#38bdf8',
+        desc: 'Matéria invisível que não emite nem absorve luz eletromagnética, mas forma imensos halos gravitacionais que atuam como o "andaime" mantendo galáxias inteiras unidas.',
+        facts: [
+          'Evidenciada por curvas de rotação galáctica e lentes gravitacionais em aglomerados.',
+          'No modelo 3D, o halo esférico ciano envolve o disco galáctico dourado impedindo que estrelas escapem.'
+        ]
+      },
+      'materia-barionica': {
+        badge: '3D INTERATIVO • Matéria Bariônica / Comum (4,9%)',
+        title: 'Matéria Bariônica (Comum)',
+        pct: '4,9%',
+        width: '4.9%',
+        color: '#f5b942',
+        desc: 'Toda a matéria atômica conhecida — hidrogênio, hélio, carbono, oxigênio e ferro — que compõe estrelas, planetas, nebulosas, gases intergalácticos e toda a vida.',
+        facts: [
+          'Apenas ~0,5% está concentrado em estrelas brilhantes; ~4,4% existe como gás intergaláctico quente.',
+          'Cada próton em seu corpo foi forjado segundos após o Big Bang.'
+        ]
+      },
+      'teia-cosmica': {
+        badge: '3D INTERATIVO • Teia Cósmica (Filamentos & Vazios)',
+        title: 'Teia Cósmica',
+        pct: 'Macroestrutura',
+        width: '100%',
+        color: '#818cf8',
+        desc: 'A maior estrutura conhecida do universo: filamentos de matéria escura e gás hidrogênio com centenas de milhões de anos-luz conectando aglomerados galácticos em torno de grandes vazios.',
+        facts: [
+          'Esculpida pela gravidade ao longo de 13,8 bilhões de anos a partir de minúsculas flutuações quânticas.',
+          'Os nós brilhantes onde os filamentos se cruzam abrigam os maiores superaglomerados do cosmos.'
+        ]
+      },
+      antimateria: {
+        badge: '3D INTERATIVO • Antimatéria & Aniquilação',
+        title: 'Antimatéria',
+        pct: '< 0,0001%',
+        width: '2%',
+        color: '#fb7185',
+        desc: 'Partículas com mesma massa, porém carga elétrica oposta (como pósitrons e antiprótons). Ao encontrar matéria comum, aniquilam-se convertendo 100% da massa em energia (E = mc²).',
+        facts: [
+          'A leve assimetria de 1 bilhão + 1 partículas de matéria para cada 1 bilhão de antimatéria em 10⁻¹¹ s permitiu nossa existência.',
+          'Hoje surge apenas em raios cósmicos, decaimentos radioativos e aceleradores de partículas.'
+        ]
+      }
+    };
+
+    const compStage = mountCompositionStage(document.getElementById('canvas-composition'));
+    document.querySelectorAll('[data-comp]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-comp]').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const key = btn.dataset.comp;
+        const d = compData[key];
+        compStage.show(key);
+        document.getElementById('comp-badge').textContent = d.badge;
+        document.getElementById('comp-title').textContent = d.title;
+        document.getElementById('donut-pct').textContent = d.pct;
+        document.getElementById('donut-pct').style.color = d.color;
+        document.getElementById('donut-lbl').textContent = d.title.split(' ')[0] + (d.title.split(' ')[1] ? ' ' + d.title.split(' ')[1] : '');
+        const fill = document.getElementById('comp-bar-fill');
+        fill.style.width = d.width;
+        fill.style.background = d.color;
+        document.getElementById('comp-desc').textContent = d.desc;
+        document.getElementById('comp-facts').innerHTML = d.facts.map((f) => `<li>${f}</li>`).join('');
+      });
+    });
+  </script>
+</body>
+</html>

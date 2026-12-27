@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Do Big Bang ao Fim do Universo — Uma Oda à Existência</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & BASE EDITORIAL
+       ========================================================================== */
+    :root {
+      --bg-cosmos: #05060b;
+      --bg-card: rgba(9, 12, 22, 0.72);
+      --bg-card-strong: rgba(8, 11, 20, 0.90);
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --border-gold: rgba(232, 185, 92, 0.55);
+      --gold: #e8b95c;
+      --gold-soft: rgba(232, 185, 92, 0.14);
+      --cyan: #56ccf2;
+      --text-main: #f3f5fa;
+      --text-body: #cbd5e1;
+      --text-muted: #8b97ad;
+
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --transition: 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-cosmos);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-color: var(--bg-cosmos);
+      overflow-x: hidden;
+      line-height: 1.7;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       2. PALCO WEBGL FIXO EM TELA CHEIA
+       ========================================================================== */
+    #cosmos-gl {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cosmos-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 45%, transparent 35%, rgba(5, 6, 11, 0.72) 100%),
+        linear-gradient(180deg, rgba(5, 6, 11, 0.55) 0%, transparent 18%, transparent 82%, rgba(5, 6, 11, 0.7) 100%);
+    }
+
+    /* ==========================================================================
+       3. HUD SUPERIOR (GLASSMORPHISM)
+       ========================================================================== */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 1.5rem;
+      background: rgba(5, 6, 11, 0.62);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .hud-brand {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .hud-title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-act-indicator {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-shrink: 0;
+    }
+
+    .hud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.55rem 0.95rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      transition: var(--transition);
+    }
+
+    .hud-btn:hover {
+      border-color: var(--border-gold);
+      background: var(--gold-soft);
+      color: #fff;
+    }
+
+    .hud-btn.active {
+      border-color: var(--gold);
+      background: rgba(232, 185, 92, 0.2);
+      color: var(--gold);
+    }
+
+    /* ==========================================================================
+       4. TRILHO LATERAL DIREITO (13 PONTOS)
+       ========================================================================== */
+    .side-rail {
+      position: fixed;
+      right: 1.15rem;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding: 0.6rem 0.35rem;
+      border-radius: 999px;
+      background: rgba(5, 6, 11, 0.45);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .rail-dot {
+      position: relative;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      transition: var(--transition);
+    }
+
+    .rail-dot:hover {
+      background: var(--text-main);
+      transform: scale(1.25);
+    }
+
+    .rail-dot.active {
+      background: var(--gold);
+      box-shadow: 0 0 12px var(--gold);
+      transform: scale(1.35);
+    }
+
+    .rail-tooltip {
+      position: absolute;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%) translateX(6px);
+      background: var(--bg-card-strong);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      font-size: 0.72rem;
+      white-space: nowrap;
+      padding: 0.3rem 0.65rem;
+      border-radius: 8px;
+      opacity: 0;
+      pointer-events: none;
+      transition: var(--transition);
+    }
+
+    .rail-dot:hover .rail-tooltip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    /* ==========================================================================
+       5. TELEMETRIA DISCRETA (CANTO INFERIOR ESQUERDO)
+       ========================================================================== */
+    .telemetry-hud {
+      position: fixed;
+      left: 1.35rem;
+      bottom: 1.25rem;
+      z-index: 85;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.85rem 1.05rem;
+      border-radius: var(--radius-md);
+      background: rgba(5, 6, 11, 0.66);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      max-width: 265px;
+      pointer-events: none;
+    }
+
+    .tele-row {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.25;
+    }
+
+    .tele-label {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .tele-val {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    /* ==========================================================================
+       6. FLUXO EDITORIAL DE SCROLLYTELLING
+       ========================================================================== */
+    main#story {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+    }
+
+    .act-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7.5rem 1.5rem 6rem;
+    }
+
+    .editorial-card {
+      width: 100%;
+      max-width: 720px;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: clamp(1.75rem, 4vw, 3rem);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 0.85s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .editorial-card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .act-kicker {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--gold);
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .act-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4.6vw, 3.1rem);
+      font-weight: 600;
+      line-height: 1.12;
+      color: #ffffff;
+      margin-bottom: 0.45rem;
+    }
+
+    .act-subtitle {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+      color: var(--text-muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .epigraph {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: clamp(1.15rem, 2.1vw, 1.35rem);
+      color: #f8fafc;
+      padding-left: 1.15rem;
+      border-left: 2px solid var(--gold);
+      margin-bottom: 1.6rem;
+      line-height: 1.55;
+    }
+
+    .act-prose {
+      font-size: 1rem;
+      color: var(--text-body);
+      margin-bottom: 1.25rem;
+    }
+
+    /* Bloco característico: Nota Poética */
+    .poetic-note {
+      margin: 1.65rem 0;
+      padding: 1.2rem 1.4rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(232, 185, 92, 0.09), rgba(232, 185, 92, 0.02));
+      border: 1px solid var(--border-gold);
+      box-shadow: 0 0 26px rgba(232, 185, 92, 0.09);
+    }
+
+    .poetic-note-label {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--gold);
+      display: block;
+      margin-bottom: 0.4rem;
+    }
+
+    .poetic-note p {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.2rem;
+      line-height: 1.55;
+      color: #fff9eb;
+    }
+
+    /* ==========================================================================
+       7. LABORATÓRIOS INTERATIVOS EMBUTIDOS
+       ========================================================================== */
+    .lab-box {
+      margin: 1.85rem 0;
+      padding: 1.4rem;
+      border-radius: var(--radius-md);
+      background: rgba(5, 8, 16, 0.78);
+      border: 1px solid rgba(86, 204, 242, 0.3);
+    }
+
+    .lab-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .lab-badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      background: rgba(86, 204, 242, 0.12);
+      border: 1px solid rgba(86, 204, 242, 0.32);
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .lab-title {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      color: #fff;
+    }
+
+    /* Slider de Escalas */
+    .scale-slider-wrap {
+      margin: 1.1rem 0 1.25rem;
+    }
+
+    .scale-slider {
+      width: 100%;
+      accent-color: var(--gold);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .scale-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      margin-top: 0.4rem;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .lab-metric {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.75rem;
+    }
+
+    .lab-metric-label {
+      font-family: var(--font-mono);
+      font-size: 0.63rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .lab-metric-val {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      color: var(--cyan);
+      font-weight: 500;
+    }
+
+    .lab-poetic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.12rem;
+      color: #f8ecc9;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 0.85rem;
+    }
+
+    /* Botões do Simulador das Eras Finais */
+    .era-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .era-btn {
+      padding: 0.5rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-body);
+      transition: var(--transition);
+    }
+
+    .era-btn:hover {
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .era-btn.active {
+      background: rgba(86, 204, 242, 0.18);
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 14px rgba(86, 204, 242, 0.25);
+    }
+
+    .era-readout-horizon {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--gold);
+      margin-bottom: 0.45rem;
+      display: block;
+    }
+
+    .era-readout-desc {
+      font-size: 0.92rem;
+      color: var(--text-body);
+    }
+
+    /* ==========================================================================
+       8. ACORDEÃO DE CAPÍTULOS EM CADA PARTE
+       ========================================================================== */
+    .chapters-accordion {
+      margin-top: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1rem;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      padding: 0.45rem 0;
+      transition: var(--transition);
+    }
+
+    .accordion-trigger:hover {
+      color: var(--gold);
+    }
+
+    .accordion-icon {
+      transition: transform 0.3s ease;
+    }
+
+    .accordion-trigger[aria-expanded="true"] .accordion-icon {
+      transform: rotate(180deg);
+    }
+
+    .accordion-list {
+      display: none;
+      margin-top: 0.65rem;
+      padding-left: 0.25rem;
+      list-style: none;
+    }
+
+    .accordion-list.open {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .accordion-list li {
+      font-size: 0.88rem;
+      color: var(--text-body);
+      padding: 0.45rem 0.75rem;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 2px solid rgba(232, 185, 92, 0.45);
+    }
+
+    .accordion-list li span {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--gold);
+      margin-right: 0.5rem;
+    }
+
+    /* ==========================================================================
+       9. MODAL DO SUMÁRIO COMPLETO (43 CAPÍTULOS)
+       ========================================================================== */
+    .toc-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(3, 4, 9, 0.82);
+      backdrop-filter: blur(10px);
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+
+    .toc-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .toc-drawer {
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      background: #080b14;
+      border-left: 1px solid var(--border-subtle);
+      padding: 1.5rem;
+      overflow-y: auto;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toc-backdrop.open .toc-drawer {
+      transform: translateX(0);
+    }
+
+    .toc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .toc-header h2 {
+      font-family: var(--font-serif);
+      font-size: 1.65rem;
+      color: #fff;
+    }
+
+    .toc-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toc-close:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .toc-group {
+      margin-bottom: 1.15rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .toc-part-btn {
+      width: 100%;
+      text-align: left;
+      font-family: var(--font-serif);
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+      transition: var(--transition);
+    }
+
+    .toc-part-btn:hover {
+      color: #fff;
+    }
+
+    .toc-chapters {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      padding-left: 0.65rem;
+    }
+
+    .toc-chapters li {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .toc-chapters li strong {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-body);
+      margin-right: 0.35rem;
+    }
+
+    /* ==========================================================================
+       10. RESPONSIVIDADE
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .telemetry-hud {
+        display: none;
+      }
+      .side-rail {
+        right: 0.5rem;
+        gap: 0.45rem;
+      }
+      .rail-tooltip {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hud-top {
+        padding: 0.7rem 1rem;
+      }
+      .hud-title {
+        font-size: 0.98rem;
+      }
+      .hud-btn span.btn-label-hide {
+        display: none;
+      }
+      .act-section {
+        padding: 6rem 1rem 4.5rem;
+      }
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+      .side-rail {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Palco WebGL em Tela Cheia (com Fallback 2D automático) -->
+  <canvas id="cosmos-gl" aria-hidden="true"></canvas>
+  <div class="cosmos-vignette" aria-hidden="true"></div>
+
+  <!-- HUD Superior -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <div class="hud-title">Do Big Bang ao Fim do Universo</div>
+      <div class="hud-act-indicator" id="hud-act-indicator">Prólogo — O Grande Teatro da Realidade</div>
+    </div>
+    <div class="hud-actions">
+      <button class="hud-btn" id="audio-toggle" aria-pressed="false" title="Ativar/Desativar Paisagem Sonora Procedural">
+        <span id="audio-icon">🔇</span>
+        <span class="btn-label-hide" id="audio-label">Som Off</span>
+      </button>
+      <button class="hud-btn" id="toc-open" aria-haspopup="dialog">
+        <span>☰</span>
+        <span>Sumário (43 Capítulos)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Trilho Lateral Direito (13 Atos) -->
+  <nav class="side-rail" id="side-rail" aria-label="Navegação pelos 13 atos do livro"></nav>
+
+  <!-- Telemetria Discreta (Canto Inferior Esquerdo) -->
+  <aside class="telemetry-hud" aria-label="Telemetria cósmica do ato atual">
+    <div class="tele-row">
+      <span class="tele-label">Tempo Cósmico</span>
+      <span class="tele-val" id="tele-time">t = 0 s</span>
+    </div>
+    <div class="tele-row">
+      <span class="tele-label">Domínio / Escala</span>
+      <span class="tele-val" id="tele-domain">Potencial Primordial</span>
+    </div>
+    <div class="tele-row">
+      <span class="tele-label">Força / Motor Dominante</span>
+      <span class="tele-val" id="tele-force">Unidade Quântica</span>
+    </div>
+  </aside>
+
+  <!-- Fluxo Editorial de Scrollytelling (13 Atos) -->
+  <main id="story"></main>
+
+  <!-- Drawer / Modal do Sumário Completo (43 Capítulos) -->
+  <div class="toc-backdrop" id="toc-backdrop" role="dialog" aria-modal="true" aria-labelledby="toc-heading">
+    <div class="toc-drawer">
+      <div class="toc-header">
+        <h2 id="toc-heading">Sumário da Obra</h2>
+        <button class="toc-close" id="toc-close" aria-label="Fechar sumário">&times;</button>
+      </div>
+      <div id="toc-content"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      /* ======================================================================
+         1. DADOS DOS 13 ATOS, 43 CAPÍTULOS, TELEMETRIA E PARÂMETROS DO SHADER
+         ====================================================================== */
+      const ACTS = [
+        {
+          id: 'prologo',
+          short: 'Prólogo',
+          kicker: 'Prólogo',
+          title: 'O Grande Teatro da Realidade',
+          subtitle: 'Uma Oda à Existência',
+          epigraph: '“Antes mesmo de um segundo, antes de um pensamento, havia apenas... potencial.”',
+          prose: [
+            'Toda grande história começa no silêncio que precede a primeira nota. No princípio, não havia palco, nem plateia, nem relógio medindo o compasso do escuro — apenas a promessa comprimida de tudo o que viria a existir.',
+            'Ao percorrer esta travessia do primeiro lampejo ao horizonte mais distante do tempo, descobrimos que não somos meros espectadores do cosmos. Porque, afinal, você é o universo lendo a si mesmo.'
+          ],
+          poeticNote: 'Do ponto invisível onde o nada aprendeu a vibrar, nasceu o sopro de luz que hoje se reconhece no teu olhar.',
+          telemetry: { time: 't → 0 s', domain: 'Potencial Infinito', force: 'Simetria Primordial' },
+          shader: { colorA: [0.95, 0.78, 0.42], colorB: [0.16, 0.22, 0.45], intensity: 1.15, warp: 0.35 },
+          audioFreq: 65.41, // C2
+          chapters: []
+        },
+        {
+          id: 'parte-1',
+          short: 'Parte I',
+          kicker: 'Parte I — O Código Primevo',
+          title: 'Os Fundamentos do Universo',
+          subtitle: 'Matéria, Energia e Informação',
+          epigraph: '“Matéria, Energia, Informação — os pilares sobre os quais o cosmos se ergue.”',
+          prose: [
+            'Quando olhamos com rigor para a arquitetura do real, a solidez aparente do mundo se dissolve em música. Partículas não são grãos rígidos, mas excitações passageiras em campos invisíveis que permeiam todo o espaço.',
+            'Nada é sólido. Tudo é vibração, relação e fluxo de informação tecendo a hierarquia que vai do menor comprimento concebível até a vastidão das galáxias.'
+          ],
+          poeticNote: 'Sob a superfície tranquila de cada objeto repousa uma sinfonia incessante de campos em ressonância.',
+          telemetry: { time: 'Atemporal (Leis)', domain: '10⁻³⁵ m a 10²⁶ m', force: 'Campos Quânticos' },
+          shader: { colorA: [0.22, 0.78, 0.96], colorB: [0.48, 0.26, 0.85], intensity: 1.0, warp: 0.45 },
+          audioFreq: 73.42, // D2
+          hasScaleLab: true,
+          chapters: [
+            { num: '01', name: 'As Bases da Realidade (Matéria, Energia, Informação e Escalas)' }
+          ]
+        },
+        {
+          id: 'parte-2',
+          short: 'Parte II',
+          kicker: 'Parte II — A Dança dos Deuses',
+          title: 'O Nascimento do Tempo e Espaço',
+          subtitle: 'Da Era de Planck à Radiação',
+          epigraph: '“No início, o tempo era um bebê chorando, e o espaço, um vento sem direção.”',
+          prose: [
+            'Em frações inconcebíveis de segundo, a inflação estica o tecido cósmico em escala exponencial e as forças fundamentais se separam em sucessivas quebras de simetria, como cristais surgindo de um oceano incandescente.',
+            'Quarks se unem em prótons e nêutrons; léptons dançam em equilíbrio térmico; e nos primeiros minutos, a fornalha primordial sintetiza os núcleos leves que alimentarão o futuro.'
+          ],
+          poeticNote: 'Cada quebra de simetria foi um gesto de criação: perdendo a uniformidade perfeita, o universo ganhou o direito de ter história.',
+          telemetry: { time: '10⁻⁴³ s a 3 min', domain: 'Plasma Primordial', force: 'Inflação & Força Forte' },
+          shader: { colorA: [1.0, 0.45, 0.18], colorB: [0.85, 0.18, 0.45], intensity: 1.35, warp: 0.95 },
+          audioFreq: 82.41, // E2
+          chapters: [
+            { num: '02', name: 'Big Bang e Era de Planck' },
+            { num: '03', name: 'Grande Unificação e Inflação Cósmica' },
+            { num: '04', name: 'Era Eletrofraca' },
+            { num: '05', name: 'Era Hadrônica' },
+            { num: '06', name: 'Era dos Léptons' },
+            { num: '07', name: 'Nucleossíntese Primordial' },
+            { num: '08', name: 'Era da Radiação' }
+          ]
+        },
+        {
+          id: 'parte-3',
+          short: 'Parte III',
+          kicker: 'Parte III — Quando o Caos se Torna Ordem',
+          title: 'A Emergência da Complexidade',
+          subtitle: 'Da Névoa Primordial às Primeiras Luzes',
+          epigraph: '“Do plasma primordial ao primeiro átomo, o universo aprendeu a respirar.”',
+          prose: [
+            'Após 380 mil anos de expansão e resfriamento, elétrons e núcleos finalmente se abraçam para formar átomos neutros. A névoa opaca se abre e a luz da Recombinação parte livremente por todas as direções.',
+            'Segue-se a longa Idade das Trevas, onde filamentos invisíveis de matéria escura moldam berços gravitacionais até acenderem as gigantescas estrelas de População III e suas primeiras supernovas.'
+          ],
+          poeticNote: 'No silêncio escuro que sucedeu o primeiro clarão, a gravidade reuniu paciente a matéria para inaugurar a alvorada estelar.',
+          telemetry: { time: '380 mil a 400 mi anos', domain: 'Filamentos Cósmicos', force: 'Gravidade & Matéria Escura' },
+          shader: { colorA: [0.92, 0.62, 0.25], colorB: [0.16, 0.45, 0.78], intensity: 0.95, warp: 0.30 },
+          audioFreq: 87.31, // F2
+          chapters: [
+            { num: '09', name: 'Recombinação e Desacoplamento (CMB)' },
+            { num: '10', name: 'A Idade das Trevas Cósmica' },
+            { num: '11', name: 'Primeiras Estrelas (População III)' },
+            { num: '12', name: 'As Primeiras Supernovas' }
+          ]
+        },
+        {
+          id: 'parte-4',
+          short: 'Parte IV',
+          kicker: 'Parte IV — A Forja dos Elementos',
+          title: 'A Complexificação Química',
+          subtitle: 'Alquimia Nuclear nas Galáxias',
+          epigraph: '“As estrelas não são apenas luz — elas são fábricas de elementos, poetas que escrevem a tabela periódica com fogo nuclear.”',
+          prose: [
+            'No coração das estrelas e no cataclismo de suas mortes, hidrogênio e hélio se transmutam em carbono, oxigênio, silício, ferro e ouro. Gerações sucessivas de estrelas enriquecem o meio interestelar.',
+            'Enquanto isso, as primeiras galáxias se aglomeram e quasares luminosos anunciam buracos negros supermassivos em crescimento, espalhando a semente química de futuros mundos rochosos.'
+          ],
+          poeticNote: 'Nenhuma joia terrestre é mais antiga que o sopro de uma supernova que se sacrificou para semear o espaço.',
+          telemetry: { time: '400 mi a 9 bi anos', domain: 'Galáxias & Nebulosas', force: 'Fusão Nuclear & Gravidade' },
+          shader: { colorA: [0.98, 0.75, 0.30], colorB: [0.58, 0.22, 0.68], intensity: 1.25, warp: 0.55 },
+          audioFreq: 98.00, // G2
+          chapters: [
+            { num: '13', name: 'Estrelas de População II' },
+            { num: '14', name: 'Primeiras Galáxias e Quasares' },
+            { num: '15', name: 'Evolução Química Cósmica' }
+          ]
+        },
+        {
+          id: 'parte-5',
+          short: 'Parte V',
+          kicker: 'Parte V — O Berço da Vida',
+          title: 'Nascimento do Sistema Solar',
+          subtitle: 'Disco Protoplanetário e Terra Hadeana',
+          epigraph: '“A Terra não foi feita em um dia — ela foi forjada em colisões, em chamas, em chuvas de meteoritos.”',
+          prose: [
+            'Há 4,6 bilhões de anos, em um braço espiral da Via Láctea, uma nuvem enriquecida por antigas gerações estelares colapsa em um disco giratório. No centro acende-se o Sol; nos anéis de poeira, planetesimais se fundem.',
+            'Durante o Éon Hadeano, nosso jovem planeta atravessa oceanos de magma e impactos titânicos — incluindo o encontro que deu origem à Lua — até que a crosta esfria e os primeiros mares se condensam.'
+          ],
+          poeticNote: 'Da violência incandescente dos impactos nasceu a serenidade azul dos primeiros oceanos.',
+          telemetry: { time: 'Há 4,6 a 4,0 bi anos', domain: 'Sistema Planetário', force: 'Acreção Gravitacional' },
+          shader: { colorA: [0.96, 0.68, 0.22], colorB: [0.72, 0.28, 0.14], intensity: 1.15, warp: 0.65 },
+          audioFreq: 110.00, // A2
+          chapters: [
+            { num: '16', name: 'Formação do Sistema Solar' },
+            { num: '17', name: 'Terra Primitiva — Éon Hadeano' }
+          ]
+        },
+        {
+          id: 'parte-6',
+          short: 'Parte VI',
+          kicker: 'Parte VI — O Despertar da Matéria',
+          title: 'Origem e Evolução da Vida',
+          subtitle: 'Das Primeiras Células à Multicelularidade',
+          epigraph: '“A vida é a matéria que aprendeu a sonhar.”',
+          prose: [
+            'Em fontes hidrotermais e mares primordiais do Arqueano, a química orgânica cruza um limiar extraordinário: moléculas passam a copiar a si mesmas, guardar memória e responder ao ambiente.',
+            'Bactérias fotossintetizantes desencadeiam a Revolução do Oxigênio, transformando a atmosfera e abrindo caminho para células eucarióticas complexas e para a cooperação multicelular.'
+          ],
+          poeticNote: 'Quando a primeira membrana separou um dentro de um fora, o universo inaugurou o milagre da intimidade.',
+          telemetry: { time: 'Há 3,8 bi a 600 mi anos', domain: 'Biosfera Microbiana', force: 'Química Orgânica & Seleção' },
+          shader: { colorA: [0.12, 0.85, 0.72], colorB: [0.14, 0.48, 0.88], intensity: 1.05, warp: 0.40 },
+          audioFreq: 123.47, // B2
+          chapters: [
+            { num: '18', name: 'Origem da Vida (Éon Arqueano)' },
+            { num: '19', name: 'Os Primeiros Organismos' },
+            { num: '20', name: 'A Revolução do Oxigênio' },
+            { num: '21', name: 'Células Eucarióticas' },
+            { num: '22', name: 'Evolução Multicelular' }
+          ]
+        },
+        {
+          id: 'parte-7',
+          short: 'Parte VII',
+          kicker: 'Parte VII — A Era dos Pensantes',
+          title: 'Explosão da Complexidade Biológica',
+          subtitle: 'Florestas, Extinções e Novos Caminhos',
+          epigraph: '“O cérebro humano é o objeto mais complexo que conhecemos — e ele está dentro de nós.”',
+          prose: [
+            'Na Explosão Cambriana, a vida ensaia formas inéditas: olhos, conchas, nadadeiras e sistemas nervosos. Logo as plantas e os animais conquistam os continentes, cobrindo a rocha nua com florestas respirantes.',
+            'Mesmo diante de grandes extinções em massa, a biosfera se reinventa — da majestade dos dinossauros à ascensão silenciosa dos mamíferos que herdariam o planeta.'
+          ],
+          poeticNote: 'Cada crise planetária fechou portas antigas apenas para revelar sendas evolutivas que antes pareciam impossíveis.',
+          telemetry: { time: 'Há 541 mi a 10 mi anos', domain: 'Ecossistemas Globais', force: 'Evolução Biológica' },
+          shader: { colorA: [0.18, 0.68, 0.42], colorB: [0.85, 0.58, 0.18], intensity: 0.95, warp: 0.35 },
+          audioFreq: 130.81, // C3
+          chapters: [
+            { num: '23', name: 'A Explosão Cambriana' },
+            { num: '24', name: 'A Conquista da Terra' },
+            { num: '25', name: 'Florestas e Ecossistemas' },
+            { num: '26', name: 'Extinções em Massa' },
+            { num: '27', name: 'A Era dos Dinossauros' },
+            { num: '28', name: 'A Evolução dos Mamíferos' }
+          ]
+        },
+        {
+          id: 'parte-8',
+          short: 'Parte VIII',
+          kicker: 'Parte VIII — O Olhar que Observa o Cosmos',
+          title: 'Evolução da Inteligência e Consciência',
+          subtitle: 'Mente, Linguagem e Civilização',
+          epigraph: '“Consciência é o universo olhando para si mesmo — e se perguntando por que está aqui.”',
+          prose: [
+            'Redes de bilhões de neurônios tecem mapas internos do mundo, gerando memória, empatia, linguagem e imaginação. Pela primeira vez na história terrestre, a matéria compõe sinfonias e mede a distância das estrelas.',
+            'Das ferramentas de pedra às redes globais de conhecimento, a cultura acelera a evolução em uma nova escala: a evolução das ideias.'
+          ],
+          poeticNote: 'A teia de sinapses sob tua fronte espelha, em miniatura luminosa, a teia de galáxias estendida pelo céu noturno.',
+          telemetry: { time: 'Há 6 mi anos ao Presente', domain: 'Noosfera & Mente', force: 'Cognição & Cultura' },
+          shader: { colorA: [0.42, 0.78, 1.0], colorB: [0.68, 0.35, 0.96], intensity: 1.15, warp: 0.50 },
+          audioFreq: 146.83, // D3
+          chapters: [
+            { num: '29', name: 'Evolução do Cérebro e Cognição' },
+            { num: '30', name: 'Evolução Humana' },
+            { num: '31', name: 'Tecnologia e Civilização' }
+          ]
+        },
+        {
+          id: 'parte-9',
+          short: 'Parte IX',
+          kicker: 'Parte IX — O Momento Decisivo',
+          title: 'O Presente Cósmico e Biológico',
+          subtitle: 'Antropoceno e Fronteiras da Ciência',
+          epigraph: '“Estamos no meio da história — e temos o poder de escolher como ela termina.”',
+          prose: [
+            'Vivemos um instante raro e frágil: uma única espécie tornou-se força geológica capaz de alterar o clima, decifrar o genoma e enviar emissários mecânicos além do Sistema Solar.',
+            'Entre a responsabilidade planetária no Antropoceno e os grandes mistérios ainda abertos — matéria escura, energia escura e a natureza da consciência — o presente é a encruzilhada de todo o passado.'
+          ],
+          poeticNote: 'Seguramos nas mãos um horizonte de azul e ouro: o equilíbrio delicado entre o que herdamos e o que ousaremos preservar.',
+          telemetry: { time: '13,8 bilhões de anos', domain: 'Antropoceno', force: 'Escolha & Ciência' },
+          shader: { colorA: [0.24, 0.65, 0.95], colorB: [0.95, 0.74, 0.34], intensity: 1.0, warp: 0.25 },
+          audioFreq: 164.81, // E3
+          chapters: [
+            { num: '32', name: 'A Terra no Antropoceno' },
+            { num: '33', name: 'Fronteiras da Ciência Atual' }
+          ]
+        },
+        {
+          id: 'parte-10',
+          short: 'Parte X',
+          kicker: 'Parte X — O Destino Final',
+          title: 'Futuro da Vida e do Universo',
+          subtitle: 'Das Últimas Estrelas ao Vácuo Profundo',
+          epigraph: '“O universo não tem fim — apenas transformações.”',
+          prose: [
+            'O tempo profundo estende-se adiante em escalas que desafiam a intuição. O Sol se expandirá em gigante vermelha, as galáxias se afastarão além do horizonte e a última estrela eventualmente apagará sua chama.',
+            'Mesmo no silêncio da Era dos Buracos Negros e da Era das Partículas, a radiação Hawking e as flutuações quânticas lembram que o vazio jamais é inteiramente morto.'
+          ],
+          poeticNote: 'Quando o último farol estelar descansar, o espaço ainda guardará, em seu sussurro quântico, a memória de toda luz que já brilhou.',
+          telemetry: { time: '+5 bi a 10¹⁰⁰+ anos', domain: 'Horizonte Cosmológico', force: 'Energia Escura & Entropia' },
+          shader: { colorA: [0.35, 0.52, 0.92], colorB: [0.12, 0.14, 0.28], intensity: 1.1, warp: 0.85 },
+          audioFreq: 55.00, // A1 (profundo)
+          hasFutureLab: true,
+          chapters: [
+            { num: '34', name: 'Evolução Futura da Vida' },
+            { num: '35', name: 'Destino do Sistema Solar' },
+            { num: '36', name: 'A Era Estelar' },
+            { num: '37', name: 'A Era Degenerada' },
+            { num: '38', name: 'A Era dos Buracos Negros' },
+            { num: '39', name: 'A Era das Partículas' }
+          ]
+        },
+        {
+          id: 'parte-11',
+          short: 'Parte XI',
+          kicker: 'Parte XI — A Grande Unidade',
+          title: 'Síntese e Reflexões',
+          subtitle: 'Padrões Universais e Questões Profundas',
+          epigraph: '“Tudo está conectado — desde o quark ao cérebro, desde o Big Bang ao último suspiro.”',
+          prose: [
+            'Ao contemplar toda a trajetória de uma só vez, emerge um padrão recorrente: a natureza combina elementos simples em arquiteturas cada vez mais ricas — quarks em átomos, átomos em estrelas, moléculas em células, mentes em culturas.',
+            'Microcosmo e macrocosmo não são mundos separados, mas espelhos contínuos da mesma trama evolutiva.'
+          ],
+          poeticNote: 'Não há fronteira real entre a poeira das nebulosas e o pensamento que agora lhe dá nome.',
+          telemetry: { time: 'Visão Panorâmica', domain: 'Micro ↔ Macro', force: 'Emergência & Unidade' },
+          shader: { colorA: [0.95, 0.78, 0.38], colorB: [0.42, 0.58, 0.92], intensity: 1.1, warp: 0.40 },
+          audioFreq: 196.00, // G3
+          chapters: [
+            { num: '40', name: 'Padrões Universais de Evolução' },
+            { num: '41', name: 'Conectando as Escalas' },
+            { num: '42', name: 'Questões Profundas' }
+          ]
+        },
+        {
+          id: 'conclusao',
+          short: 'Conclusão',
+          kicker: 'Conclusão — Capítulo 43',
+          title: 'O Grande Círculo da Compreensão',
+          subtitle: 'O Universo Olhando para Si Mesmo',
+          epigraph: '“Você está lendo estas palavras porque, em algum lugar, um átomo de carbono em uma estrela distante foi lançado ao espaço...”',
+          prose: [
+            'Cada átomo de nosso corpo atravessou eras de fogo, silêncio e gravidade até se reunir neste breve e luminoso instante chamado consciência. Compreender essa linhagem não nos diminui; ao contrário, nos inscreve no centro vivo da história cósmica.',
+            'Porque você é o universo, olhando para si mesmo — e decidindo o que virá a seguir.'
+          ],
+          poeticNote: 'O círculo se fecha sem se encerrar: onde termina a leitura, recomeça o assombro de existir.',
+          telemetry: { time: 'Aqui e Agora', domain: 'Consciência Cósmica', force: 'Sentido & Continuidade' },
+          shader: { colorA: [0.96, 0.84, 0.54], colorB: [0.22, 0.32, 0.55], intensity: 0.95, warp: 0.20 },
+          audioFreq: 130.81, // C3 sereno
+          chapters: [
+            { num: '43', name: 'Conclusão e Encerramento' }
+          ]
+        }
+      ];
+
+      /* ======================================================================
+         2. DADOS DOS LABORATÓRIOS INTERATIVOS EMBUTIDOS
+         ====================================================================== */
+      const SCALE_LEVELS = [
+        {
+          name: 'Escala de Planck',
+          size: '10⁻³⁵ m',
+          force: 'Gravidade Quântica',
+          time: '10⁻⁴³ s',
+          poetic: 'O menor grão concebível da realidade, onde o próprio tecido do espaço-tempo espuma em incerteza.'
+        },
+        {
+          name: 'Escala Subatômica',
+          size: '10⁻¹⁵ m',
+          force: 'Força Nuclear Forte',
+          time: '10⁻²³ s',
+          poetic: 'Quarks e glúons entrelaçados em dança invisível, sustentando a massa de tudo o que tocamos.'
+        },
+        {
+          name: 'Escala Molecular',
+          size: '10⁻⁹ m',
+          force: 'Força Eletromagnética & Ligações Químicas',
+          time: '10⁻¹² s',
+          poetic: 'Átomos compartilham elétrons como notas musicais que se unem para formar acordes complexos.'
+        },
+        {
+          name: 'Escala Celular',
+          size: '10⁻⁵ m',
+          force: 'Bioquímica & Auto-organização',
+          time: 'Milissegundos a Horas',
+          poetic: 'Cidades microscópicas onde a química desperta, respira e aprende a preservar sua própria história.'
+        },
+        {
+          name: 'Escala Planetária',
+          size: '10⁷ m',
+          force: 'Gravidade & Geodinâmica',
+          time: 'Milhões de Anos',
+          poetic: 'Esferas de rocha, oceanos e atmosferas equilibradas no abraço silencioso de sua estrela.'
+        },
+        {
+          name: 'Escala Estelar',
+          size: '10⁹ m',
+          force: 'Gravidade vs. Fusão Nuclear',
+          time: 'Bilhões de Anos',
+          poetic: 'Fornalhas luminosas que convertem simplicidade em elementos pesados e aquecem a noite cósmica.'
+        },
+        {
+          name: 'Escala Galáctica',
+          size: '10²¹ m',
+          force: 'Gravidade & Matéria Escura',
+          time: 'Centenas de Milhões de Anos',
+          poetic: 'Ilhas espirais de centenas de bilhões de sóis girando em harmonia dentro de halos invisíveis.'
+        },
+        {
+          name: 'Escala Cosmológica',
+          size: '10²⁶ m',
+          force: 'Matéria Escura & Energia Escura',
+          time: '13,8 Bilhões de Anos',
+          poetic: 'A teia inteira do universo observável expandindo-se como um poema sem margens.'
+        }
+      ];
+
+      const FINAL_ERAS = [
+        {
+          id: 'solar',
+          label: 'Sistema Solar',
+          horizon: 'Cap. 35 — +5 a 7 bilhões de anos',
+          desc: 'O Sol esgota o hidrogênio central, expande-se em gigante vermelha e posteriormente repousa como uma anã branca cercada por uma nebulosa planetária luminosa.',
+          shader: { colorA: [1.0, 0.42, 0.18], colorB: [0.55, 0.14, 0.18], intensity: 1.3, warp: 0.55 }
+        },
+        {
+          id: 'estelar',
+          label: 'Era Estelar',
+          horizon: 'Cap. 36 — Até 10¹⁴ anos',
+          desc: 'A formação de novas estrelas desacelera até cessar. Apenas anãs vermelhas longevas continuam brilhando suavemente por trilhões de anos.',
+          shader: { colorA: [0.85, 0.34, 0.36], colorB: [0.16, 0.18, 0.35], intensity: 0.95, warp: 0.40 }
+        },
+        {
+          id: 'degenerada',
+          label: 'Era Degenerada',
+          horizon: 'Cap. 37 — 10¹⁵ a 10³⁹ anos',
+          desc: 'Restam apenas remanescentes estelares — anãs brancas esfriando em anãs negras, estrelas de nêutrons e buracos negros vagando em galáxias escuras.',
+          shader: { colorA: [0.32, 0.48, 0.72], colorB: [0.08, 0.10, 0.18], intensity: 0.75, warp: 0.55 }
+        },
+        {
+          id: 'buracos-negros',
+          label: 'Era dos Buracos Negros',
+          horizon: 'Cap. 38 — 10⁴⁰ a 10¹⁰⁰ anos',
+          desc: 'Buracos negros dominam o cosmos silencioso, evaporando imperceptivelmente ao longo de éons através da tênue radiação Hawking.',
+          shader: { colorA: [0.48, 0.38, 0.95], colorB: [0.05, 0.06, 0.14], intensity: 1.15, warp: 1.15 }
+        },
+        {
+          id: 'particulas',
+          label: 'Era das Partículas',
+          horizon: 'Cap. 39 — 10¹⁰⁰+ anos',
+          desc: 'Um oceano imenso, frio e rarefeito de fótons, elétrons e pósitrons distantes, pontuado apenas por sutis flutuações quânticas no vácuo.',
+          shader: { colorA: [0.22, 0.62, 0.78], colorB: [0.04, 0.06, 0.12], intensity: 0.65, warp: 0.30 }
+        }
+      ];
+
+      /* ======================================================================
+         3. RENDERIZAÇÃO DO DOM (13 ATOS, RAIL LATERAL E SUMÁRIO 43 CAPÍTULOS)
+         ====================================================================== */
+      const storyEl = document.getElementById('story');
+      const railEl = document.getElementById('side-rail');
+      const tocContentEl = document.getElementById('toc-content');
+
+      storyEl.innerHTML = ACTS.map((act, idx) => {
+        const labScaleHTML = act.hasScaleLab ? `
+          <div class="lab-box" aria-label="Laboratório Interativo: Escalas do Universo">
+            <div class="lab-header">
+              <h3 class="lab-title">Escalas do Universo (Seção 1.3)</h3>
+              <span class="lab-badge">Laboratório Interativo</span>
+            </div>
+            <div class="scale-slider-wrap">
+              <input type="range" min="0" max="7" value="0" class="scale-slider" id="scale-slider" aria-label="Selecionar escala do universo">
+              <div class="scale-ticks">
+                <span>Planck (10⁻³⁵m)</span>
+                <span>Celular</span>
+                <span>Cosmológica (10²⁶m)</span>
+              </div>
+            </div>
+            <div class="lab-grid">
+              <div class="lab-metric">
+                <span class="lab-metric-label">Escala & Tamanho</span>
+                <span class="lab-metric-val" id="scale-size">Planck — 10⁻³⁵ m</span>
+              </div>
+              <div class="lab-metric">
+                <span class="lab-metric-label">Ligação Hierárquica</span>
+                <span class="lab-metric-val" id="scale-force">Gravidade Quântica</span>
+              </div>
+              <div class="lab-metric">
+                <span class="lab-metric-label">Tempo Característico</span>
+                <span class="lab-metric-val" id="scale-time">10⁻⁴³ s</span>
+              </div>
+            </div>
+            <p class="lab-poetic" id="scale-poetic"></p>
+          </div>
+        ` : '';
+
+        const labFutureHTML = act.hasFutureLab ? `
+          <div class="lab-box" aria-label="Simulador das Eras Finais">
+            <div class="lab-header">
+              <h3 class="lab-title">Simulador das Eras Finais (Caps. 35–39)</h3>
+              <span class="lab-badge">Laboratório Interativo</span>
+            </div>
+            <div class="era-btn-row" id="future-era-btns">
+              ${FINAL_ERAS.map((era, eIdx) => `
+                <button class="era-btn ${eIdx === 3 ? 'active' : ''}" data-era-idx="${eIdx}">${era.label}</button>
+              `).join('')}
+            </div>
+            <span class="era-readout-horizon" id="future-horizon"></span>
+            <p class="era-readout-desc" id="future-desc"></p>
+          </div>
+        ` : '';
+
+        const chaptersHTML = act.chapters.length ? `
+          <div class="chapters-accordion">
+            <button class="accordion-trigger" aria-expanded="false">
+              <span>Capítulos desta Parte (${act.chapters.length})</span>
+              <span class="accordion-icon">▾</span>
+            </button>
+            <ul class="accordion-list">
+              ${act.chapters.map(c => `<li><span>Cap. ${c.num}</span>${c.name}</li>`).join('')}
+            </ul>
+          </div>
+        ` : '';
+
+        return `
+          <section class="act-section" id="${act.id}" data-act="${idx}">
+            <article class="editorial-card">
+              <span class="act-kicker">${act.kicker}</span>
+              <h2 class="act-title">${act.title}</h2>
+              <p class="act-subtitle">${act.subtitle}</p>
+              <blockquote class="epigraph">${act.epigraph}</blockquote>
+              ${act.prose.map(p => `<p class="act-prose">${p}</p>`).join('')}
+              <div class="poetic-note">
+                <span class="poetic-note-label">✦ Nota Poética</span>
+                <p>${act.poeticNote}</p>
+              </div>
+              ${labScaleHTML}
+              ${labFutureHTML}
+              ${chaptersHTML}
+            </article>
+          </section>
+        `;
+      }).join('');
+
+      // Trilho Lateral (13 pontos)
+      railEl.innerHTML = ACTS.map((act, idx) => `
+        <button class="rail-dot ${idx === 0 ? 'active' : ''}" data-target="${act.id}" aria-label="Ir para ${act.short}: ${act.title}">
+          <span class="rail-tooltip">${act.short} — ${act.title}</span>
+        </button>
+      `).join('');
+
+      // Sumário Completo (43 Capítulos)
+      tocContentEl.innerHTML = ACTS.map(act => `
+        <div class="toc-group">
+          <button class="toc-part-btn" data-target="${act.id}">${act.kicker}: ${act.title}</button>
+          ${act.chapters.length ? `
+            <ul class="toc-chapters">
+              ${act.chapters.map(c => `<li><strong>${c.num}</strong> ${c.name}</li>`).join('')}
+            </ul>
+          ` : ''}
+        </div>
+      `).join('');
+
+      /* ======================================================================
+         4. INTERATIVIDADE DE UI (ACORDEÕES, SUMÁRIO, LABORATÓRIOS)
+         ====================================================================== */
+      let currentActIndex = 0;
+
+      // Acordeões
+      document.querySelectorAll('.accordion-trigger').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          btn.nextElementSibling.classList.toggle('open', !expanded);
+        });
+      });
+
+      // Navegação suave (Rail e Sumário)
+      const tocBackdrop = document.getElementById('toc-backdrop');
+      const closeToc = () => tocBackdrop.classList.remove('open');
+
+      document.getElementById('toc-open').addEventListener('click', () => tocBackdrop.classList.add('open'));
+      document.getElementById('toc-close').addEventListener('click', closeToc);
+      tocBackdrop.addEventListener('click', e => { if (e.target === tocBackdrop) closeToc(); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeToc(); });
+
+      document.querySelectorAll('[data-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.target);
+          if (target) target.scrollIntoView({ behavior: 'smooth' });
+          closeToc();
+        });
+      });
+
+      // Laboratório 1: Escalas do Universo
+      const scaleSlider = document.getElementById('scale-slider');
+      const updateScaleLab = (val) => {
+        const s = SCALE_LEVELS[val];
+        document.getElementById('scale-size').textContent = `${s.name} (${s.size})`;
+        document.getElementById('scale-force').textContent = s.force;
+        document.getElementById('scale-time').textContent = s.time;
+        document.getElementById('scale-poetic').textContent = `“${s.poetic}”`;
+      };
+      scaleSlider.addEventListener('input', e => updateScaleLab(Number(e.target.value)));
+      updateScaleLab(0);
+
+      // Laboratório 2: Simulador das Eras Finais (também modula o shader na Parte X)
+      let activeFutureShader = FINAL_ERAS[3].shader;
+      const updateFutureLab = (idx) => {
+        const era = FINAL_ERAS[idx];
+        document.getElementById('future-horizon').textContent = era.horizon;
+        document.getElementById('future-desc').textContent = era.desc;
+        activeFutureShader = era.shader;
+        document.querySelectorAll('#future-era-btns .era-btn').forEach((b, i) => {
+          b.classList.toggle('active', i === idx);
+        });
+        if (currentActIndex === 10) applyTargetShader(era.shader);
+      };
+      document.querySelectorAll('#future-era-btns .era-btn').forEach(btn => {
+        btn.addEventListener('click', () => updateFutureLab(Number(btn.dataset.eraIdx)));
+      });
+      updateFutureLab(3);
+
+      /* ======================================================================
+         5. PAISAGEM SONORA PROCEDURAL (WEB AUDIO API)
+         ====================================================================== */
+      const audioBtn = document.getElementById('audio-toggle');
+      const audioIcon = document.getElementById('audio-icon');
+      const audioLabel = document.getElementById('audio-label');
+
+      let audioCtx = null;
+      let masterGain = null;
+      let filterNode = null;
+      let osc1 = null, osc2 = null, osc3 = null;
+      let isAudioOn = false;
+
+      function initAudio() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        audioCtx = new AudioContextClass();
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.0001;
+
+        filterNode = audioCtx.createBiquadFilter();
+        filterNode.type = 'lowpass';
+        filterNode.frequency.value = 320;
+        filterNode.Q.value = 1.2;
+
+        osc1 = audioCtx.createOscillator();
+        osc2 = audioCtx.createOscillator();
+        osc3 = audioCtx.createOscillator();
+
+        osc1.type = 'sine';
+        osc2.type = 'triangle';
+        osc3.type = 'sine';
+
+        const g1 = audioCtx.createGain(); g1.gain.value = 0.5;
+        const g2 = audioCtx.createGain(); g2.gain.value = 0.22;
+        const g3 = audioCtx.createGain(); g3.gain.value = 0.18;
+
+        osc1.connect(g1).connect(filterNode);
+        osc2.connect(g2).connect(filterNode);
+        osc3.connect(g3).connect(filterNode);
+        filterNode.connect(masterGain).connect(audioCtx.destination);
+
+        osc1.start();
+        osc2.start();
+        osc3.start();
+        modulateAudio(ACTS[currentActIndex]);
+      }
+
+      function modulateAudio(act) {
+        if (!audioCtx || !isAudioOn) return;
+        const now = audioCtx.currentTime;
+        const base = act.audioFreq;
+        osc1.frequency.setTargetAtTime(base, now, 0.8);
+        osc2.frequency.setTargetAtTime(base * 1.498, now, 0.8); // Quinta justa suave
+        osc3.frequency.setTargetAtTime(base * 2.005, now, 0.8); // Oitava com leve batimento
+        const cutoff = 240 + act.shader.intensity * 260;
+        filterNode.frequency.setTargetAtTime(cutoff, now, 0.9);
+      }
+
+      audioBtn.addEventListener('click', () => {
+        if (!audioCtx) initAudio();
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        isAudioOn = !isAudioOn;
+        const now = audioCtx.currentTime;
+        masterGain.gain.setTargetAtTime(isAudioOn ? 0.09 : 0.0001, now, 0.4);
+        audioBtn.classList.toggle('active', isAudioOn);
+        audioBtn.setAttribute('aria-pressed', String(isAudioOn));
+        audioIcon.textContent = isAudioOn ? '🔊' : '🔇';
+        audioLabel.textContent = isAudioOn ? 'Som On' : 'Som Off';
+        if (isAudioOn) modulateAudio(ACTS[currentActIndex]);
+      });
+
+      /* ======================================================================
+         6. INTERSECTION OBSERVER (SCROLLYTELLING + REVELAÇÃO DE TEXTO)
+         ====================================================================== */
+      const hudIndicator = document.getElementById('hud-act-indicator');
+      const teleTime = document.getElementById('tele-time');
+      const teleDomain = document.getElementById('tele-domain');
+      const teleForce = document.getElementById('tele-force');
+      const railDots = document.querySelectorAll('.rail-dot');
+
+      const targetState = {
+        phase: 0,
+        colorA: [...ACTS[0].shader.colorA],
+        colorB: [...ACTS[0].shader.colorB],
+        intensity: ACTS[0].shader.intensity,
+        warp: ACTS[0].shader.warp
+      };
+
+      const currentState = {
+        phase: 0,
+        colorA: [...ACTS[0].shader.colorA],
+        colorB: [...ACTS[0].shader.colorB],
+        intensity: ACTS[0].shader.intensity,
+        warp: ACTS[0].shader.warp
+      };
+
+      function applyTargetShader(sh) {
+        targetState.colorA = [...sh.colorA];
+        targetState.colorB = [...sh.colorB];
+        targetState.intensity = sh.intensity;
+        targetState.warp = sh.warp;
+      }
+
+      function setActiveAct(idx) {
+        currentActIndex = idx;
+        const act = ACTS[idx];
+        targetState.phase = idx;
+        applyTargetShader(idx === 10 ? activeFutureShader : act.shader);
+
+        hudIndicator.textContent = `${act.short} — ${act.title}`;
+        teleTime.textContent = act.telemetry.time;
+        teleDomain.textContent = act.telemetry.domain;
+        teleForce.textContent = act.telemetry.force;
+
+        railDots.forEach((d, i) => d.classList.toggle('active', i === idx));
+        modulateAudio(act);
+      }
+
+      const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const card = entry.target.querySelector('.editorial-card');
+            if (card) card.classList.add('visible');
+            setActiveAct(Number(entry.target.dataset.act));
+          }
+        });
+      }, { threshold: 0.38 });
+
+      document.querySelectorAll('.act-section').forEach(sec => sectionObserver.observe(sec));
+
+      /* ======================================================================
+         7. MOTOR VISUAL WEBGL + SHADER GLSL (COM FALLBACK CANVAS 2D)
+         ====================================================================== */
+      const canvas = document.getElementById('cosmos-gl');
+      const pointer = { x: 0.5, y: 0.5, tx: 0.5, ty: 0.5 };
+
+      window.addEventListener('mousemove', e => {
+        pointer.tx = e.clientX / window.innerWidth;
+        pointer.ty = 1.0 - (e.clientY / window.innerHeight);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', e => {
+        if (e.touches[0]) {
+          pointer.tx = e.touches[0].clientX / window.innerWidth;
+          pointer.ty = 1.0 - (e.touches[0].clientY / window.innerHeight);
+        }
+      }, { passive: true });
+
+      const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+
+      if (gl) {
+        // --- VERTEX SHADER ---
+        const vsSource = `
+          attribute vec2 a_pos;
+          void main() {
+            gl_Position = vec4(a_pos, 0.0, 1.0);
+          }
+        `;
+
+        // --- FRAGMENT SHADER PROCEDURAL (13 ATOS CÓSMICOS) ---
+        const fsSource = `
+          precision highp float;
+          uniform vec2 u_resolution;
+          uniform float u_time;
+          uniform float u_scroll;
+          uniform vec2 u_mouse;
+          uniform float u_phase;
+          uniform vec3 u_colorA;
+          uniform vec3 u_colorB;
+          uniform float u_intensity;
+          uniform float u_warp;
+
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+          }
+
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = hash(i);
+            float b = hash(i + vec2(1.0, 0.0));
+            float c = hash(i + vec2(0.0, 1.0));
+            float d = hash(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+          }
+
+          float fbm(vec2 p) {
+            float v = 0.0;
+            float a = 0.5;
+            mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+            for (int i = 0; i < 5; i++) {
+              v += a * noise(p);
+              p = rot * p * 2.03;
+              a *= 0.5;
+            }
+            return v;
+          }
+
+          void main() {
+            vec2 uv = (gl_FragCoord.xy - 0.5 * u_resolution.xy) / min(u_resolution.x, u_resolution.y);
+            vec2 m = (u_mouse - 0.5) * vec2(u_resolution.x / u_resolution.y, 1.0);
+
+            // Paralaxe e leve distorção gravitacional com o mouse
+            vec2 toMouse = uv - m;
+            float mDist = length(toMouse) + 0.12;
+            uv -= (toMouse / (mDist * mDist)) * 0.012 * u_warp;
+            uv -= m * 0.06;
+
+            float r = length(uv);
+            float ang = atan(uv.y, uv.x);
+            float t = u_time * 0.28;
+
+            // Rotação orgânica suave modulada pela fase (disco protoplanetário / galáxias)
+            float swirl = (u_phase >= 4.0 && u_phase <= 6.0) ? 1.4 : 0.35;
+            float aRot = ang + swirl * exp(-r * 1.6) + t * 0.18;
+            vec2 p = vec2(cos(aRot), sin(aRot)) * r;
+
+            // Campo FBM principal (nebulosas, filamentos, bioluminescência)
+            vec2 q = vec2(fbm(p * 2.4 + vec2(t, u_scroll * 2.5)), fbm(p * 2.4 + vec2(-t * 0.7, 3.2)));
+            float f = fbm(p * 3.1 + q * (1.2 + u_warp));
+
+            // Padrões harmônicos quânticos (Parte I) & teia neural/cósmica (Parte VIII)
+            float waves = sin(p.x * 14.0 + t * 4.0) * sin(p.y * 14.0 - t * 3.0);
+            float quantumMask = exp(-abs(u_phase - 1.0) * 1.4);
+            float web = smoothstep(0.46, 0.51, abs(f - 0.5)) * 0.0 + (1.0 - smoothstep(0.0, 0.08, abs(f - 0.52)));
+            float webMask = exp(-abs(u_phase - 3.0) * 1.2) + exp(-abs(u_phase - 8.0) * 1.1);
+
+            // Pulso central (Prólogo / Big Bang / Conclusão)
+            float coreGlow = 0.075 / (r + 0.06);
+            float coreMask = exp(-u_phase * 0.8) + exp(-abs(u_phase - 2.0) * 1.2) + exp(-abs(u_phase - 12.0) * 1.4);
+
+            // Lente gravitacional / Sombra de Buraco Negro (Parte X)
+            float bhMask = exp(-abs(u_phase - 10.0) * 1.3);
+            float bhRing = exp(-abs(r - 0.24) * 26.0) * 1.35;
+            float bhShadow = smoothstep(0.19, 0.22, r);
+
+            // Círculo sereno da Conclusão (Ato 12)
+            float circleMask = exp(-abs(u_phase - 12.0) * 1.5);
+            float sereneRing = exp(-abs(r - 0.34) * 18.0) * 0.85;
+
+            // Composição de cor
+            vec3 baseBg = vec3(0.018, 0.022, 0.042);
+            vec3 nebula = mix(u_colorB, u_colorA, smoothstep(0.25, 0.82, f));
+            vec3 col = mix(baseBg, nebula, f * 0.72 * u_intensity);
+
+            col += u_colorA * max(0.0, waves) * 0.16 * quantumMask;
+            col += mix(u_colorA, vec3(1.0), 0.35) * web * 0.42 * webMask;
+            col += mix(u_colorA, vec3(1.0, 0.95, 0.85), 0.5) * coreGlow * 0.45 * coreMask;
+            col += mix(u_colorA, vec3(0.95, 0.86, 0.65), 0.4) * sereneRing * circleMask;
+
+            // Aplica buraco negro na Parte X
+            col = mix(col, col * bhShadow + u_colorA * bhRing, bhMask * 0.9);
+
+            // Campo estelar procedural de fundo
+            vec2 starGrid = floor((uv + vec2(u_scroll * 0.15, t * 0.03)) * 120.0);
+            float starRand = hash(starGrid);
+            if (starRand > 0.992) {
+              float twinkle = 0.55 + 0.45 * sin(u_time * 3.0 + starRand * 100.0);
+              col += vec3(0.95, 0.97, 1.0) * twinkle * 0.75;
+            }
+
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `;
+
+        function compile(type, src) {
+          const s = gl.createShader(type);
+          gl.shaderSource(s, src);
+          gl.compileShader(s);
+          return s;
+        }
+
+        const prog = gl.createProgram();
+        gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+        gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+        gl.linkProgram(prog);
+        gl.useProgram(prog);
+
+        const buf = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+        const posLoc = gl.getAttribLocation(prog, 'a_pos');
+        gl.enableVertexAttribArray(posLoc);
+        gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+        const uRes = gl.getUniformLocation(prog, 'u_resolution');
+        const uTime = gl.getUniformLocation(prog, 'u_time');
+        const uScroll = gl.getUniformLocation(prog, 'u_scroll');
+        const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+        const uPhase = gl.getUniformLocation(prog, 'u_phase');
+        const uColA = gl.getUniformLocation(prog, 'u_colorA');
+        const uColB = gl.getUniformLocation(prog, 'u_colorB');
+        const uInt = gl.getUniformLocation(prog, 'u_intensity');
+        const uWarp = gl.getUniformLocation(prog, 'u_warp');
+
+        const resizeGL = () => {
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
+          canvas.width = Math.floor(window.innerWidth * dpr);
+          canvas.height = Math.floor(window.innerHeight * dpr);
+          gl.viewport(0, 0, canvas.width, canvas.height);
+        };
+        window.addEventListener('resize', resizeGL);
+        resizeGL();
+
+        const lerp = (a, b, k) => a + (b - a) * k;
+
+        function renderGL(now) {
+          const t = now * 0.001;
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const scrollNorm = window.scrollY / maxScroll;
+
+          pointer.x = lerp(pointer.x, pointer.tx, 0.06);
+          pointer.y = lerp(pointer.y, pointer.ty, 0.06);
+          currentState.phase = lerp(currentState.phase, targetState.phase, 0.04);
+          currentState.intensity = lerp(currentState.intensity, targetState.intensity, 0.04);
+          currentState.warp = lerp(currentState.warp, targetState.warp, 0.04);
+          for (let i = 0; i < 3; i++) {
+            currentState.colorA[i] = lerp(currentState.colorA[i], targetState.colorA[i], 0.04);
+            currentState.colorB[i] = lerp(currentState.colorB[i], targetState.colorB[i], 0.04);
+          }
+
+          gl.uniform2f(uRes, canvas.width, canvas.height);
+          gl.uniform1f(uTime, t);
+          gl.uniform1f(uScroll, scrollNorm);
+          gl.uniform2f(uMouse, pointer.x, pointer.y);
+          gl.uniform1f(uPhase, currentState.phase);
+          gl.uniform3fv(uColA, currentState.colorA);
+          gl.uniform3fv(uColB, currentState.colorB);
+          gl.uniform1f(uInt, currentState.intensity);
+          gl.uniform1f(uWarp, currentState.warp);
+
+          gl.drawArrays(gl.TRIANGLES, 0, 6);
+          requestAnimationFrame(renderGL);
+        }
+        requestAnimationFrame(renderGL);
+
+      } else {
+        // --- FALLBACK AUTOMÁTICO PARA CANVAS 2D ---
+        const ctx = canvas.getContext('2d');
+        const stars = Array.from({ length: 140 }, () => ({
+          x: Math.random(), y: Math.random(), r: Math.random() * 1.6 + 0.4, s: Math.random() * 0.4 + 0.1
+        }));
+
+        const resize2D = () => {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        };
+        window.addEventListener('resize', resize2D);
+        resize2D();
+
+        function render2D(now) {
+          const w = canvas.width, h = canvas.height;
+          const [rA, gA, bA] = targetState.colorA.map(v => Math.floor(v * 255));
+          const grad = ctx.createRadialGradient(w * 0.5, h * 0.5, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.65);
+          grad.addColorStop(0, `rgba(${rA}, ${gA}, ${bA}, 0.25)`);
+          grad.addColorStop(1, '#05060b');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.fillStyle = '#ffffff';
+          for (const st of stars) {
+            st.y = (st.y - st.s * 0.0005 + 1) % 1;
+            ctx.globalAlpha = 0.4 + 0.4 * Math.sin(now * 0.002 + st.x * 20);
+            ctx.beginPath();
+            ctx.arc(st.x * w, st.y * h, st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(render2D);
+        }
+        requestAnimationFrame(render2D);
+      }
+    })();
+  </script>
+</body>
+</html>

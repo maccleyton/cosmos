@@ -1,0 +1,940 @@
+{
+  "bookTitle": "Do Big Bang ao Fim do Universo — Volume I: A Cronologia do Cosmos",
+  "totalLines": 41717,
+  "totalSections": 67,
+  "themes": [
+    {
+      "key": "prologo",
+      "name": "Prólogo",
+      "colorA": [
+        0.95,
+        0.78,
+        0.42
+      ],
+      "colorB": [
+        0.16,
+        0.22,
+        0.45
+      ],
+      "intensity": 1.15,
+      "warp": 0.35,
+      "freq": 65.41,
+      "time": "t → 0 s",
+      "domain": "Potencial Infinito",
+      "force": "Simetria Primordial"
+    },
+    {
+      "key": "parte-1",
+      "name": "Parte I — Os Fundamentos",
+      "colorA": [
+        0.34,
+        0.75,
+        0.98
+      ],
+      "colorB": [
+        0.12,
+        0.16,
+        0.38
+      ],
+      "intensity": 1.05,
+      "warp": 0.42,
+      "freq": 73.42,
+      "time": "Constantes Eternas",
+      "domain": "10⁻³⁵ m — 10²⁶ m",
+      "force": "4 Forças Fundamentais"
+    },
+    {
+      "key": "parte-2",
+      "name": "Parte II — Nascimento do Tempo e Espaço",
+      "colorA": [
+        1,
+        0.62,
+        0.22
+      ],
+      "colorB": [
+        0.68,
+        0.14,
+        0.26
+      ],
+      "intensity": 1.38,
+      "warp": 0.78,
+      "freq": 55,
+      "time": "0 — 380.000 anos",
+      "domain": "Plasma Primordial",
+      "force": "Inflação & Força Forte"
+    },
+    {
+      "key": "parte-3",
+      "name": "Parte III — Emergência da Complexidade",
+      "colorA": [
+        0.35,
+        0.68,
+        1
+      ],
+      "colorB": [
+        0.36,
+        0.15,
+        0.62
+      ],
+      "intensity": 1.12,
+      "warp": 0.52,
+      "freq": 82.41,
+      "time": "380 mil — 1 bi anos",
+      "domain": "Primeiras Estrelas",
+      "force": "Gravidade & Fusão"
+    },
+    {
+      "key": "parte-4",
+      "name": "Parte IV — Complexificação Química",
+      "colorA": [
+        0.76,
+        0.38,
+        0.96
+      ],
+      "colorB": [
+        0.15,
+        0.24,
+        0.52
+      ],
+      "intensity": 1.18,
+      "warp": 0.58,
+      "freq": 87.31,
+      "time": "800 Ma — 4 bi anos",
+      "domain": "Galáxias & Quasares",
+      "force": "Nucleossíntese Estelar"
+    },
+    {
+      "key": "parte-5",
+      "name": "Parte V — Nascimento do Sistema Solar",
+      "colorA": [
+        0.98,
+        0.66,
+        0.16
+      ],
+      "colorB": [
+        0.22,
+        0.16,
+        0.38
+      ],
+      "intensity": 1.22,
+      "warp": 0.48,
+      "freq": 98,
+      "time": "Há 4,6 bilhões de anos",
+      "domain": "Disco Protoplanetário",
+      "force": "Momento Angular"
+    },
+    {
+      "key": "parte-6",
+      "name": "Parte VI — Origem e Evolução da Vida",
+      "colorA": [
+        0.08,
+        0.78,
+        0.56
+      ],
+      "colorB": [
+        0.08,
+        0.28,
+        0.48
+      ],
+      "intensity": 1.15,
+      "warp": 0.44,
+      "freq": 110,
+      "time": "Há 4,0 bi — 540 Ma",
+      "domain": "Oceanos & DNA",
+      "force": "Bioquímica & Evolução"
+    },
+    {
+      "key": "parte-7",
+      "name": "Parte VII — Explosão Biológica",
+      "colorA": [
+        0.22,
+        0.84,
+        0.48
+      ],
+      "colorB": [
+        0.12,
+        0.35,
+        0.32
+      ],
+      "intensity": 1.1,
+      "warp": 0.4,
+      "freq": 123.47,
+      "time": "540 Ma — Presente",
+      "domain": "Biosfera Planetária",
+      "force": "Seleção Natural"
+    },
+    {
+      "key": "parte-8",
+      "name": "Parte VIII — Inteligência e Consciência",
+      "colorA": [
+        0.98,
+        0.78,
+        0.24
+      ],
+      "colorB": [
+        0.28,
+        0.18,
+        0.54
+      ],
+      "intensity": 1.25,
+      "warp": 0.5,
+      "freq": 130.81,
+      "time": "7 Ma — Hoje",
+      "domain": "Neocórtex & Cultura",
+      "force": "Informação & Mente"
+    },
+    {
+      "key": "parte-9",
+      "name": "Parte IX — O Presente Cósmico",
+      "colorA": [
+        0.26,
+        0.78,
+        0.98
+      ],
+      "colorB": [
+        0.16,
+        0.32,
+        0.52
+      ],
+      "intensity": 1.12,
+      "warp": 0.38,
+      "freq": 146.83,
+      "time": "13,8 bilhões de anos",
+      "domain": "Antropoceno & Ciência",
+      "force": "Consciência Cósmica"
+    },
+    {
+      "key": "parte-10",
+      "name": "Parte X — Futuro do Universo",
+      "colorA": [
+        0.52,
+        0.54,
+        0.96
+      ],
+      "colorB": [
+        0.08,
+        0.08,
+        0.22
+      ],
+      "intensity": 0.95,
+      "warp": 0.62,
+      "freq": 49,
+      "time": "10¹⁰ — 10¹⁰⁰⁺ anos",
+      "domain": "Buracos Negros & Vácuo",
+      "force": "Entropia & Hawking"
+    },
+    {
+      "key": "parte-11",
+      "name": "Parte XI — Síntese e Reflexões",
+      "colorA": [
+        0.95,
+        0.82,
+        0.44
+      ],
+      "colorB": [
+        0.22,
+        0.18,
+        0.42
+      ],
+      "intensity": 1.18,
+      "warp": 0.36,
+      "freq": 110,
+      "time": "Todas as Escalas",
+      "domain": "Unidade da Realidade",
+      "force": "Compreensão"
+    },
+    {
+      "key": "apendices",
+      "name": "Epílogo & Apêndices",
+      "colorA": [
+        0.85,
+        0.74,
+        0.46
+      ],
+      "colorB": [
+        0.12,
+        0.16,
+        0.3
+      ],
+      "intensity": 1,
+      "warp": 0.3,
+      "freq": 65.41,
+      "time": "Referência Completa",
+      "domain": "Cronologia & Equações",
+      "force": "Conhecimento"
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec-00",
+      "index": 0,
+      "title": "PRÓLOGO — A Sinfonia do Cosmos",
+      "partLabel": "Prólogo",
+      "themeIndex": 0,
+      "words": 1226,
+      "readMinutes": 6,
+      "file": "./book-chapters/sec-00.json"
+    },
+    {
+      "id": "sec-01",
+      "index": 1,
+      "title": "Parte I - Os Fundamentos do Universo",
+      "partLabel": "Parte I — Os Fundamentos",
+      "themeIndex": 1,
+      "words": 379,
+      "readMinutes": 2,
+      "file": "./book-chapters/sec-01.json"
+    },
+    {
+      "id": "sec-02",
+      "index": 2,
+      "title": "Capítulo 01: As Bases da Realidade",
+      "partLabel": "Parte I — Os Fundamentos",
+      "themeIndex": 1,
+      "words": 4225,
+      "readMinutes": 19,
+      "file": "./book-chapters/sec-02.json"
+    },
+    {
+      "id": "sec-03",
+      "index": 3,
+      "title": "Parte II: O Nascimento do Tempo e Espaço (0 - 380.000 anos)",
+      "partLabel": "Parte II — Nascimento do Tempo e Espaço",
+      "themeIndex": 2,
+      "words": 623,
+      "readMinutes": 3,
+      "file": "./book-chapters/sec-03.json"
+    },
+    {
+      "id": "sec-04",
+      "index": 4,
+      "title": "Capítulo 02: O Big Bang e a Era de Planck",
+      "partLabel": "Parte II — Nascimento do Tempo e Espaço",
+      "themeIndex": 2,
+      "words": 3510,
+      "readMinutes": 16,
+      "file": "./book-chapters/sec-04.json"
+    },
+    {
+      "id": "sec-05",
+      "index": 5,
+      "title": "Capítulo 03: Era da Grande Unificação",
+      "partLabel": "Parte II — Nascimento do Tempo e Espaço",
+      "themeIndex": 2,
+      "words": 2749,
+      "readMinutes": 12,
+      "file": "./book-chapters/sec-05.json"
+    },
+    {
+      "id": "sec-06",
+      "index": 6,
+      "title": "Capítulo 04: Era Eletrofraca",
+      "partLabel": "Parte II — Nascimento do Tempo e Espaço",
+      "themeIndex": 2,
+      "words": 2431,
+      "readMinutes": 11,
+      "file": "./book-chapters/sec-06.json"
+    },
+    {
+      "id": "sec-07",
+      "index": 7,
+      "title": "Capítulo 05: Era Hadrônica",
+      "partLabel": "Parte II — Nascimento do Tempo e Espaço",
+      "themeIndex": 2,
+      "words": 2308,
+      "readMinutes": 10,
+      "file": "./book-chapters/sec-07.json"
+    },
+    {
+      "id": "sec-08",
+      "index": 8,
+      "title": "Capítulo 06: Era dos Léptons",
+      "partLabel": "Parte II — Nascimento do Tempo e Espaço",
+      "themeIndex": 2,
+      "words": 2241,
+      "readMinutes": 10,
+      "file": "./book-chapters/sec-08.json"
+    },
+    {
+      "id": "sec-09",
+      "index": 9,
+      "title": "Capítulo 07: Nucleossíntese Primordial",
+      "partLabel": "Parte II — Nascimento do Tempo e Espaço",
+      "themeIndex": 2,
+      "words": 2340,
+      "readMinutes": 11,
+      "file": "./book-chapters/sec-09.json"
+    },
+    {
+      "id": "sec-10",
+      "index": 10,
+      "title": "Capítulo 08: Era da Radiação",
+      "partLabel": "Parte II — Nascimento do Tempo e Espaço",
+      "themeIndex": 2,
+      "words": 2512,
+      "readMinutes": 11,
+      "file": "./book-chapters/sec-10.json"
+    },
+    {
+      "id": "sec-11",
+      "index": 11,
+      "title": "Parte III: A Emergência da Complexidade (380.000 - 1 bilhão de anos)",
+      "partLabel": "Parte III: A Emergência da Complexidade (380.000 - 1 bilhão de anos)",
+      "themeIndex": 2,
+      "words": 766,
+      "readMinutes": 3,
+      "file": "./book-chapters/sec-11.json"
+    },
+    {
+      "id": "sec-12",
+      "index": 12,
+      "title": "Capítulo 09: Recombinação e Desacoplamento",
+      "partLabel": "Parte III: A Emergência da Complexidade (380.000 - 1 bilhão de anos)",
+      "themeIndex": 2,
+      "words": 2333,
+      "readMinutes": 11,
+      "file": "./book-chapters/sec-12.json"
+    },
+    {
+      "id": "sec-13",
+      "index": 13,
+      "title": "Capítulo 10: Idade das Trevas",
+      "partLabel": "Parte III: A Emergência da Complexidade (380.000 - 1 bilhão de anos)",
+      "themeIndex": 2,
+      "words": 2328,
+      "readMinutes": 11,
+      "file": "./book-chapters/sec-13.json"
+    },
+    {
+      "id": "sec-14",
+      "index": 14,
+      "title": "Capítulo 11: Primeiras Estrelas - População III",
+      "partLabel": "Parte III: A Emergência da Complexidade (380.000 - 1 bilhão de anos)",
+      "themeIndex": 2,
+      "words": 2920,
+      "readMinutes": 13,
+      "file": "./book-chapters/sec-14.json"
+    },
+    {
+      "id": "sec-15",
+      "index": 15,
+      "title": "Capítulo 12: Primeiras Supernovas e Enriquecimento Químico",
+      "partLabel": "Parte III: A Emergência da Complexidade (380.000 - 1 bilhão de anos)",
+      "themeIndex": 2,
+      "words": 2848,
+      "readMinutes": 13,
+      "file": "./book-chapters/sec-15.json"
+    },
+    {
+      "id": "sec-16",
+      "index": 16,
+      "title": "Parte IV: A Complexificação Química (800 milhões - 4 bilhões de anos)",
+      "partLabel": "Parte IV — Complexificação Química",
+      "themeIndex": 4,
+      "words": 768,
+      "readMinutes": 3,
+      "file": "./book-chapters/sec-16.json"
+    },
+    {
+      "id": "sec-17",
+      "index": 17,
+      "title": "Capítulo 13: Segunda Geração Estelar - População II",
+      "partLabel": "Parte IV — Complexificação Química",
+      "themeIndex": 4,
+      "words": 2241,
+      "readMinutes": 10,
+      "file": "./book-chapters/sec-17.json"
+    },
+    {
+      "id": "sec-18",
+      "index": 18,
+      "title": "Capítulo 14: Primeiras Galáxias e Quasares",
+      "partLabel": "Parte IV — Complexificação Química",
+      "themeIndex": 4,
+      "words": 2182,
+      "readMinutes": 10,
+      "file": "./book-chapters/sec-18.json"
+    },
+    {
+      "id": "sec-19",
+      "index": 19,
+      "title": "Capítulo 15: Evolução Química Cósmica",
+      "partLabel": "Parte IV — Complexificação Química",
+      "themeIndex": 4,
+      "words": 2650,
+      "readMinutes": 12,
+      "file": "./book-chapters/sec-19.json"
+    },
+    {
+      "id": "sec-20",
+      "index": 20,
+      "title": "Parte V: Nascimento do Sistema Solar (4.6 bilhões de anos atrás)",
+      "partLabel": "Parte V — Nascimento do Sistema Solar",
+      "themeIndex": 5,
+      "words": 801,
+      "readMinutes": 4,
+      "file": "./book-chapters/sec-20.json"
+    },
+    {
+      "id": "sec-21",
+      "index": 21,
+      "title": "Capítulo 16: Formação do Sistema Solar",
+      "partLabel": "Parte V — Nascimento do Sistema Solar",
+      "themeIndex": 5,
+      "words": 2700,
+      "readMinutes": 12,
+      "file": "./book-chapters/sec-21.json"
+    },
+    {
+      "id": "sec-22",
+      "index": 22,
+      "title": "Capítulo 17: Terra Primitiva - Éon Hadeano",
+      "partLabel": "Parte V — Nascimento do Sistema Solar",
+      "themeIndex": 5,
+      "words": 2702,
+      "readMinutes": 12,
+      "file": "./book-chapters/sec-22.json"
+    },
+    {
+      "id": "sec-23",
+      "index": 23,
+      "title": "Parte VI: Origem e Evolução da Vida (4.0 bilhões de anos atrás - presente)",
+      "partLabel": "Parte VI — Origem e Evolução da Vida",
+      "themeIndex": 6,
+      "words": 907,
+      "readMinutes": 4,
+      "file": "./book-chapters/sec-23.json"
+    },
+    {
+      "id": "sec-24",
+      "index": 24,
+      "title": "Capítulo 18: Origem da Vida - Éon Arqueano",
+      "partLabel": "Parte VI — Origem e Evolução da Vida",
+      "themeIndex": 6,
+      "words": 2507,
+      "readMinutes": 11,
+      "file": "./book-chapters/sec-24.json"
+    },
+    {
+      "id": "sec-25",
+      "index": 25,
+      "title": "Capítulo 19: Primeiros Organismos",
+      "partLabel": "Parte VI — Origem e Evolução da Vida",
+      "themeIndex": 6,
+      "words": 4053,
+      "readMinutes": 18,
+      "file": "./book-chapters/sec-25.json"
+    },
+    {
+      "id": "sec-26",
+      "index": 26,
+      "title": "Capítulo 20: Revolução do Oxigênio",
+      "partLabel": "Parte VI — Origem e Evolução da Vida",
+      "themeIndex": 6,
+      "words": 4367,
+      "readMinutes": 20,
+      "file": "./book-chapters/sec-26.json"
+    },
+    {
+      "id": "sec-27",
+      "index": 27,
+      "title": "Capítulo 21: Células Eucarióticas",
+      "partLabel": "Parte VI — Origem e Evolução da Vida",
+      "themeIndex": 6,
+      "words": 3958,
+      "readMinutes": 18,
+      "file": "./book-chapters/sec-27.json"
+    },
+    {
+      "id": "sec-28",
+      "index": 28,
+      "title": "Capítulo 22: Evolução Multicelular",
+      "partLabel": "Parte VI — Origem e Evolução da Vida",
+      "themeIndex": 6,
+      "words": 4779,
+      "readMinutes": 22,
+      "file": "./book-chapters/sec-28.json"
+    },
+    {
+      "id": "sec-29",
+      "index": 29,
+      "title": "Parte VII: Explosão da Complexidade Biológica (540 Ma - presente)",
+      "partLabel": "Parte VII — Explosão Biológica",
+      "themeIndex": 7,
+      "words": 925,
+      "readMinutes": 4,
+      "file": "./book-chapters/sec-29.json"
+    },
+    {
+      "id": "sec-30",
+      "index": 30,
+      "title": "Capítulo 23: Explosão Cambriana",
+      "partLabel": "Parte VII — Explosão Biológica",
+      "themeIndex": 7,
+      "words": 3603,
+      "readMinutes": 16,
+      "file": "./book-chapters/sec-30.json"
+    },
+    {
+      "id": "sec-31",
+      "index": 31,
+      "title": "Capítulo 24: Conquista da Terra",
+      "partLabel": "Parte VII — Explosão Biológica",
+      "themeIndex": 7,
+      "words": 3483,
+      "readMinutes": 16,
+      "file": "./book-chapters/sec-31.json"
+    },
+    {
+      "id": "sec-32",
+      "index": 32,
+      "title": "Capítulo 25: Florestas e Ecossistemas",
+      "partLabel": "Parte VII — Explosão Biológica",
+      "themeIndex": 7,
+      "words": 3422,
+      "readMinutes": 16,
+      "file": "./book-chapters/sec-32.json"
+    },
+    {
+      "id": "sec-33",
+      "index": 33,
+      "title": "Capítulo 26: Extinções em Massa e Recuperações",
+      "partLabel": "Parte VII — Explosão Biológica",
+      "themeIndex": 7,
+      "words": 4088,
+      "readMinutes": 19,
+      "file": "./book-chapters/sec-33.json"
+    },
+    {
+      "id": "sec-34",
+      "index": 34,
+      "title": "Capítulo 27: Era dos Dinossauros",
+      "partLabel": "Parte VII — Explosão Biológica",
+      "themeIndex": 7,
+      "words": 3142,
+      "readMinutes": 14,
+      "file": "./book-chapters/sec-34.json"
+    },
+    {
+      "id": "sec-35",
+      "index": 35,
+      "title": "Capítulo 28: Evolução dos Mamíferos",
+      "partLabel": "Parte VII — Explosão Biológica",
+      "themeIndex": 7,
+      "words": 5059,
+      "readMinutes": 23,
+      "file": "./book-chapters/sec-35.json"
+    },
+    {
+      "id": "sec-36",
+      "index": 36,
+      "title": "Parte VIII: Evolução da Inteligência e Consciência",
+      "partLabel": "Parte VIII: Evolução da Inteligência e Consciência",
+      "themeIndex": 7,
+      "words": 969,
+      "readMinutes": 4,
+      "file": "./book-chapters/sec-36.json"
+    },
+    {
+      "id": "sec-37",
+      "index": 37,
+      "title": "Capítulo 29: Evolução do Cérebro e Cognição",
+      "partLabel": "Parte VIII: Evolução da Inteligência e Consciência",
+      "themeIndex": 7,
+      "words": 5326,
+      "readMinutes": 24,
+      "file": "./book-chapters/sec-37.json"
+    },
+    {
+      "id": "sec-38",
+      "index": 38,
+      "title": "Capítulo 30: Evolução Humana",
+      "partLabel": "Parte VIII: Evolução da Inteligência e Consciência",
+      "themeIndex": 7,
+      "words": 5589,
+      "readMinutes": 25,
+      "file": "./book-chapters/sec-38.json"
+    },
+    {
+      "id": "sec-39",
+      "index": 39,
+      "title": "Capítulo 31: Tecnologia e Civilização",
+      "partLabel": "Parte VIII: Evolução da Inteligência e Consciência",
+      "themeIndex": 7,
+      "words": 6705,
+      "readMinutes": 30,
+      "file": "./book-chapters/sec-39.json"
+    },
+    {
+      "id": "sec-40",
+      "index": 40,
+      "title": "Parte IX: O Presente Cósmico e Biológico",
+      "partLabel": "Parte IX — O Presente Cósmico",
+      "themeIndex": 9,
+      "words": 898,
+      "readMinutes": 4,
+      "file": "./book-chapters/sec-40.json"
+    },
+    {
+      "id": "sec-41",
+      "index": 41,
+      "title": "Capítulo 32: Terra no Antropoceno",
+      "partLabel": "Parte IX — O Presente Cósmico",
+      "themeIndex": 9,
+      "words": 5684,
+      "readMinutes": 26,
+      "file": "./book-chapters/sec-41.json"
+    },
+    {
+      "id": "sec-42",
+      "index": 42,
+      "title": "Capítulo 33: Fronteiras da Ciência Atual",
+      "partLabel": "Parte IX — O Presente Cósmico",
+      "themeIndex": 9,
+      "words": 5106,
+      "readMinutes": 23,
+      "file": "./book-chapters/sec-42.json"
+    },
+    {
+      "id": "sec-43",
+      "index": 43,
+      "title": "Parte X: Futuro da Vida e do Universo",
+      "partLabel": "Parte X — Futuro do Universo",
+      "themeIndex": 10,
+      "words": 979,
+      "readMinutes": 4,
+      "file": "./book-chapters/sec-43.json"
+    },
+    {
+      "id": "sec-44",
+      "index": 44,
+      "title": "Capítulo 34: Evolução Futura da Vida",
+      "partLabel": "Parte X — Futuro do Universo",
+      "themeIndex": 10,
+      "words": 5456,
+      "readMinutes": 25,
+      "file": "./book-chapters/sec-44.json"
+    },
+    {
+      "id": "sec-45",
+      "index": 45,
+      "title": "Capítulo 35: Destino do Sistema Solar",
+      "partLabel": "Parte X — Futuro do Universo",
+      "themeIndex": 10,
+      "words": 3130,
+      "readMinutes": 14,
+      "file": "./book-chapters/sec-45.json"
+    },
+    {
+      "id": "sec-46",
+      "index": 46,
+      "title": "Capítulo 36: Era Estelar do Universo",
+      "partLabel": "Parte X — Futuro do Universo",
+      "themeIndex": 10,
+      "words": 3613,
+      "readMinutes": 16,
+      "file": "./book-chapters/sec-46.json"
+    },
+    {
+      "id": "sec-47",
+      "index": 47,
+      "title": "Capítulo 37: Era Degenerada",
+      "partLabel": "Parte X — Futuro do Universo",
+      "themeIndex": 10,
+      "words": 4473,
+      "readMinutes": 20,
+      "file": "./book-chapters/sec-47.json"
+    },
+    {
+      "id": "sec-48",
+      "index": 48,
+      "title": "Capítulo 38: Era dos Buracos Negros",
+      "partLabel": "Parte X — Futuro do Universo",
+      "themeIndex": 10,
+      "words": 4588,
+      "readMinutes": 21,
+      "file": "./book-chapters/sec-48.json"
+    },
+    {
+      "id": "sec-49",
+      "index": 49,
+      "title": "Capítulo 39: Era das Partículas",
+      "partLabel": "Parte X — Futuro do Universo",
+      "themeIndex": 10,
+      "words": 4704,
+      "readMinutes": 21,
+      "file": "./book-chapters/sec-49.json"
+    },
+    {
+      "id": "sec-50",
+      "index": 50,
+      "title": "Parte XI: Síntese e Reflexões",
+      "partLabel": "Parte XI — Síntese e Reflexões",
+      "themeIndex": 11,
+      "words": 927,
+      "readMinutes": 4,
+      "file": "./book-chapters/sec-50.json"
+    },
+    {
+      "id": "sec-51",
+      "index": 51,
+      "title": "Capítulo 40: Padrões Universais de Evolução",
+      "partLabel": "Parte XI — Síntese e Reflexões",
+      "themeIndex": 11,
+      "words": 5413,
+      "readMinutes": 25,
+      "file": "./book-chapters/sec-51.json"
+    },
+    {
+      "id": "sec-52",
+      "index": 52,
+      "title": "Capítulo 41: Conectando as Escalas",
+      "partLabel": "Parte XI — Síntese e Reflexões",
+      "themeIndex": 11,
+      "words": 5309,
+      "readMinutes": 24,
+      "file": "./book-chapters/sec-52.json"
+    },
+    {
+      "id": "sec-53",
+      "index": 53,
+      "title": "Capítulo 42: Questões Profundas",
+      "partLabel": "Parte XI — Síntese e Reflexões",
+      "themeIndex": 11,
+      "words": 5938,
+      "readMinutes": 27,
+      "file": "./book-chapters/sec-53.json"
+    },
+    {
+      "id": "sec-54",
+      "index": 54,
+      "title": "EPÍLOGO — O Universo que se Conhece",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 1669,
+      "readMinutes": 8,
+      "file": "./book-chapters/sec-54.json"
+    },
+    {
+      "id": "sec-55",
+      "index": 55,
+      "title": "Cronologia Cósmica Completa",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 1581,
+      "readMinutes": 7,
+      "file": "./book-chapters/sec-55.json"
+    },
+    {
+      "id": "sec-56",
+      "index": 56,
+      "title": "Tabela de Elementos e Origem",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 2321,
+      "readMinutes": 11,
+      "file": "./book-chapters/sec-56.json"
+    },
+    {
+      "id": "sec-57",
+      "index": 57,
+      "title": "Árvore da Vida Completa",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 2713,
+      "readMinutes": 12,
+      "file": "./book-chapters/sec-57.json"
+    },
+    {
+      "id": "sec-58",
+      "index": 58,
+      "title": "Constantes Físicas Fundamentais",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 2845,
+      "readMinutes": 13,
+      "file": "./book-chapters/sec-58.json"
+    },
+    {
+      "id": "sec-59",
+      "index": 59,
+      "title": "Equações Fundamentais",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 2716,
+      "readMinutes": 12,
+      "file": "./book-chapters/sec-59.json"
+    },
+    {
+      "id": "sec-60",
+      "index": 60,
+      "title": "Técnicas Experimentais",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 2892,
+      "readMinutes": 13,
+      "file": "./book-chapters/sec-60.json"
+    },
+    {
+      "id": "sec-61",
+      "index": 61,
+      "title": "Glossário Científico Integrado",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 3430,
+      "readMinutes": 16,
+      "file": "./book-chapters/sec-61.json"
+    },
+    {
+      "id": "sec-62",
+      "index": 62,
+      "title": "Recursos e Bibliografia",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 3036,
+      "readMinutes": 14,
+      "file": "./book-chapters/sec-62.json"
+    },
+    {
+      "id": "sec-63",
+      "index": 63,
+      "title": "Exercícios Integrativos",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 3737,
+      "readMinutes": 17,
+      "file": "./book-chapters/sec-63.json"
+    },
+    {
+      "id": "sec-64",
+      "index": 64,
+      "title": "Fronteiras do Conhecimento",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 3312,
+      "readMinutes": 15,
+      "file": "./book-chapters/sec-64.json"
+    },
+    {
+      "id": "sec-65",
+      "index": 65,
+      "title": "Conclusão",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 3,
+      "readMinutes": 1,
+      "file": "./book-chapters/sec-65.json"
+    },
+    {
+      "id": "sec-66",
+      "index": 66,
+      "title": "Conclusão",
+      "partLabel": "Epílogo & Apêndices",
+      "themeIndex": 12,
+      "words": 936,
+      "readMinutes": 4,
+      "file": "./book-chapters/sec-66.json"
+    }
+  ],
+  "totalWords": 200074
+}

@@ -1,0 +1,19 @@
+{
+  "name": "cosmos-chronicle-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Do Big Bang ao Fim do Universo — Jogo 3D interativo em Babylon.js e Anime.js baseado na obra A Cronologia do Cosmos",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build && node sync-timeline.mjs",
+    "build:portal": "vite build --config vite.portal.config.js",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "@babylonjs/core": "^8.0.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linha do Tempo Cósmica — Do Big Bang aos Finais do Universo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. VARIÁVEIS E DESIGN TOKENS
+       ========================================================================== */
+    :root {
+      --bg-void: #03050c;
+      --bg-glass: rgba(9, 14, 29, 0.72);
+      --bg-glass-strong: rgba(8, 12, 26, 0.86);
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --border-glow: rgba(56, 189, 248, 0.48);
+
+      --accent-cyan: #38bdf8;
+      --accent-violet: #a855f7;
+      --accent-gold: #f59e0b;
+      --accent-rose: #fb7185;
+      --accent-emerald: #10b981;
+      --accent-ice: #7dd3fc;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Space Grotesk', var(--font-sans);
+      --font-mono: 'JetBrains Mono', monospace;
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       2. PALCO CANVAS EM TELA CHEIA
+       ========================================================================== */
+    #cosmos-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Vinheta cinematográfica sutil nas bordas */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at center, transparent 48%, rgba(2, 4, 10, 0.72) 100%);
+    }
+
+    /* ==========================================================================
+       3. CAMADA DE INTERFACE (HUD + PAINEL + DOCK)
+       ========================================================================== */
+    .ui-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.1rem 1.4rem;
+      gap: 1rem;
+    }
+
+    .ui-interactive {
+      pointer-events: auto;
+    }
+
+    /* Glassmorphism base */
+    .glass {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    /* --------------------------------------------------------------------------
+       HUD SUPERIOR (LOGO + TELEMETRIA CÓSMICA + MODO CINEMA)
+       -------------------------------------------------------------------------- */
+    .top-hud {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: var(--transition);
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.65rem 1.1rem;
+      border-radius: 999px;
+    }
+
+    .brand-orb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--accent-cyan), var(--accent-violet));
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: var(--radius-md);
+      flex: 1;
+      max-width: 780px;
+      justify-content: space-between;
+    }
+
+    .telemetry-item {
+      display: flex;
+      flex-direction: column;
+      padding: 0.25rem 0.65rem;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .telemetry-item:last-child {
+      border-right: none;
+    }
+
+    .tele-label {
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tele-value {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      white-space: nowrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      transition: var(--transition);
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-glow);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    /* Contador de Ciclo Cósmico (Big Bounce) */
+    .cycle-badge {
+      position: fixed;
+      top: 5.5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 12;
+      padding: 0.5rem 1.25rem;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      background: rgba(15, 10, 5, 0.78);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
+    }
+
+    .cycle-badge.visible {
+      opacity: 1;
+    }
+
+    /* --------------------------------------------------------------------------
+       ÁREA CENTRAL: TÍTULO DISCRETO + PAINEL CIENTÍFICO LATERAL
+       -------------------------------------------------------------------------- */
+    .middle-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+      min-height: 0;
+    }
+
+    .science-panel {
+      width: 360px;
+      max-width: 100%;
+      border-radius: var(--radius-lg);
+      padding: 1.35rem;
+      transition: transform 0.35s ease, opacity 0.35s ease;
+      max-height: 100%;
+      overflow-y: auto;
+    }
+
+    .science-panel.minimized {
+      width: auto;
+      padding: 0.65rem 1rem;
+      overflow: hidden;
+    }
+
+    .science-panel.minimized .panel-body {
+      display: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .consensus-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.28rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .panel-toggle-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .panel-toggle-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+    }
+
+    .panel-body {
+      margin-top: 0.9rem;
+    }
+
+    .panel-era-name {
+      font-family: var(--font-display);
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 0.3rem;
+    }
+
+    .panel-era-time {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent-gold);
+      margin-bottom: 0.85rem;
+      display: block;
+    }
+
+    .panel-desc {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 1.1rem;
+    }
+
+    .mechanisms-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+    }
+
+    .mechanisms-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .mech-tag {
+      font-size: 0.76rem;
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    /* --------------------------------------------------------------------------
+       DOCK INFERIOR (BIFURCAÇÃO BIG FINALS + CONTROLES + SCRUBBER)
+       -------------------------------------------------------------------------- */
+    .bottom-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Seletor Ramificado de Big Finals */
+    .finals-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .finals-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .finals-label {
+      font-family: var(--font-display);
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-gold);
+      white-space: nowrap;
+      padding-right: 0.5rem;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .final-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.03);
+      white-space: nowrap;
+      transition: var(--transition);
+    }
+
+    .final-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .final-btn.active {
+      color: #ffffff;
+      border-color: var(--accent-violet);
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(168, 85, 247, 0.35));
+      box-shadow: 0 0 16px rgba(168, 85, 247, 0.3);
+    }
+
+    .final-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    /* Controles da Linha do Tempo */
+    .timeline-dock {
+      padding: 0.85rem 1.2rem;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+    }
+
+    .playback-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .ctrl-btn.play-btn {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.35);
+    }
+
+    .ctrl-btn.play-btn:hover {
+      transform: scale(1.06);
+    }
+
+    /* Scrubber com Marcadores das Eras */
+    .scrubber-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+
+    .scrubber-track {
+      position: relative;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .scrubber-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-gold), var(--accent-cyan), var(--accent-violet));
+      transition: width 0.25s ease;
+    }
+
+    .scrubber-markers {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.25rem;
+    }
+
+    .marker-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.2rem;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      transition: var(--transition);
+      padding: 0.15rem 0.25rem;
+      border-radius: 6px;
+    }
+
+    .marker-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .marker-btn.active {
+      color: var(--accent-cyan);
+      font-weight: 600;
+    }
+
+    .marker-pip {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+      transition: var(--transition);
+    }
+
+    .marker-btn.active .marker-pip {
+      background: var(--accent-cyan);
+      box-shadow: 0 0 10px var(--accent-cyan);
+      transform: scale(1.35);
+    }
+
+    /* ==========================================================================
+       4. MODO CINEMA (OCULTA PAINÉIS PARA APRECIAÇÃO EM TELA CHEIA)
+       ========================================================================== */
+    body.cinema-mode .telemetry-strip,
+    body.cinema-mode .brand-bar,
+    body.cinema-mode .science-panel,
+    body.cinema-mode .finals-bar {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-10px);
+    }
+
+    body.cinema-mode .timeline-dock {
+      opacity: 0.45;
+      transition: opacity 0.3s ease;
+    }
+
+    body.cinema-mode .timeline-dock:hover {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       5. RESPONSIVIDADE (MOBILE & TABLET)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .top-hud {
+        flex-wrap: wrap;
+      }
+
+      .telemetry-strip {
+        order: 3;
+        max-width: 100%;
+        width: 100%;
+      }
+
+      .telemetry-item {
+        border-right: none;
+        padding: 0.2rem 0.5rem;
+      }
+
+      .science-panel {
+        width: 310px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .ui-layer {
+        padding: 0.75rem;
+        gap: 0.6rem;
+      }
+
+      .brand-title {
+        font-size: 0.85rem;
+      }
+
+      .tele-label {
+        font-size: 0.6rem;
+      }
+
+      .tele-value {
+        font-size: 0.75rem;
+      }
+
+      .science-panel {
+        width: 100%;
+        max-height: 220px;
+        padding: 1rem;
+      }
+
+      .panel-era-name {
+        font-size: 1.2rem;
+      }
+
+      .timeline-dock {
+        flex-direction: column;
+        gap: 0.65rem;
+        padding: 0.75rem;
+      }
+
+      .scrubber-wrap {
+        width: 100%;
+      }
+
+      .marker-label {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Palco Canvas de Alta Performance -->
+  <canvas id="cosmos-canvas" aria-label="Simulação visual da evolução do universo"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Contador Especial do Big Bounce -->
+  <div class="cycle-badge" id="cycle-badge" aria-live="polite">Ciclo Cósmico #1</div>
+
+  <!-- Camada de Interface -->
+  <div class="ui-layer">
+
+    <!-- HUD SUPERIOR -->
+    <header class="top-hud">
+      <div class="brand-bar glass ui-interactive">
+        <span class="brand-orb" aria-hidden="true"></span>
+        <span class="brand-title">COSMOS // TIMELINE</span>
+      </div>
+
+      <div class="telemetry-strip glass ui-interactive" aria-label="Telemetria cósmica em tempo real">
+        <div class="telemetry-item">
+          <span class="tele-label">Tempo Cósmico</span>
+          <span class="tele-value" id="tele-time">0 s</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="tele-label">Temperatura</span>
+          <span class="tele-value" id="tele-temp">10³² K</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="tele-label">Escala / Expansão</span>
+          <span class="tele-value" id="tele-scale">Singularidade</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="tele-label">Força Dominante</span>
+          <span class="tele-value" id="tele-force">Superforça Unificada</span>
+        </div>
+      </div>
+
+      <div class="top-actions ui-interactive">
+        <button class="icon-btn glass" id="cinema-btn" title="Alternar Modo Cinema (Tecla C)">
+          <span id="cinema-icon">🎬</span>
+          <span id="cinema-text">Modo Cinema</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ÁREA CENTRAL: PAINEL CIENTÍFICO EXPLICATIVO -->
+    <section class="middle-stage">
+      <aside class="science-panel glass ui-interactive" id="science-panel" aria-live="polite">
+        <div class="panel-header">
+          <span class="consensus-badge" id="panel-consensus">Modelo Padrão ΛCDM</span>
+          <button class="panel-toggle-btn" id="panel-toggle" title="Minimizar/Expandir painel" aria-label="Minimizar painel">—</button>
+        </div>
+
+        <div class="panel-body">
+          <h1 class="panel-era-name" id="panel-title">O Big Bang</h1>
+          <span class="panel-era-time" id="panel-time">0 a 10⁻⁴³ segundos</span>
+          <p class="panel-desc" id="panel-desc">
+            Toda a energia, matéria, espaço e tempo emergem de um estado de densidade e temperatura extremas.
+          </p>
+          <div class="mechanisms-title">Mecanismos Físicos</div>
+          <div class="mechanisms-list" id="panel-mechanisms"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- DOCK INFERIOR: BIFURCAÇÃO BIG FINALS + CONTROLES DA LINHA DO TEMPO -->
+    <footer class="bottom-dock">
+
+      <!-- Seletor Ramificado de Big Finals -->
+      <div class="finals-bar glass ui-interactive" role="group" aria-label="Escolher destino final do universo">
+        <span class="finals-label">✦ Big Finals:</span>
+        <button class="final-btn active" data-final="big-freeze">
+          <span class="final-dot" style="background: var(--accent-ice);"></span>
+          Big Freeze
+        </button>
+        <button class="final-btn" data-final="big-rip">
+          <span class="final-dot" style="background: var(--accent-violet);"></span>
+          Big Rip
+        </button>
+        <button class="final-btn" data-final="big-crunch">
+          <span class="final-dot" style="background: var(--accent-rose);"></span>
+          Big Crunch
+        </button>
+        <button class="final-btn" data-final="big-bounce">
+          <span class="final-dot" style="background: var(--accent-gold);"></span>
+          Big Bounce
+        </button>
+        <button class="final-btn" data-final="vacuum-decay">
+          <span class="final-dot" style="background: var(--accent-emerald);"></span>
+          Falso Vácuo
+        </button>
+      </div>
+
+      <!-- Controles de Reprodução & Scrubber -->
+      <div class="timeline-dock glass ui-interactive">
+        <div class="playback-controls">
+          <button class="ctrl-btn" id="prev-btn" title="Era Anterior (Seta Esquerda)" aria-label="Era Anterior">⏮</button>
+          <button class="ctrl-btn play-btn" id="play-btn" title="Iniciar/Pausar Jornada Automática (Espaço)" aria-label="Play ou Pause">▶</button>
+          <button class="ctrl-btn" id="next-btn" title="Próxima Era (Seta Direita)" aria-label="Próxima Era">⏭</button>
+        </div>
+
+        <div class="scrubber-wrap">
+          <div class="scrubber-track" id="scrubber-track" title="Clique para navegar na linha do tempo">
+            <div class="scrubber-fill" id="scrubber-fill"></div>
+          </div>
+          <div class="scrubber-markers" id="scrubber-markers"></div>
+        </div>
+      </div>
+
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT VANILLA — DADOS CIENTÍFICOS + MOTOR CANVAS + CONTROLES
+       ======================================================================== -->
+  <script>
+    (() => {
+      /* ======================================================================
+         1. DADOS DAS 6 ERAS HISTÓRICAS E DOS 5 BIG FINALS
+         ====================================================================== */
+      const HISTORICAL_ERAS = [
+        {
+          id: 'big-bang',
+          shortName: 'Big Bang',
+          title: 'O Big Bang',
+          time: '0 a 10⁻⁴³ s',
+          temp: '> 10³² K',
+          scale: '10⁻³⁵ m (Planck)',
+          force: 'Superforça Unificada',
+          consensus: 'Modelo Padrão ΛCDM',
+          consensusColor: '#38bdf8',
+          desc: 'O espaço-tempo e toda a energia primordial emergem de um estado de densidade inimaginável. Ondas de choque radiativas e partículas de altíssima energia iniciam a expansão cósmica.',
+          mechanisms: ['Gravidade Quântica', 'Singularidade', 'Radiação Primordial']
+        },
+        {
+          id: 'inflacao',
+          shortName: 'Inflação',
+          title: 'Inflação Cósmica',
+          time: '10⁻³⁶ a 10⁻³² s',
+          temp: '10²⁷ K',
+          scale: 'Expansão × 10²⁶',
+          force: 'Campo Inflaton',
+          consensus: 'Amplamente Aceito',
+          consensusColor: '#38bdf8',
+          desc: 'Em uma fração minúscula de segundo, o espaço expande-se exponencialmente mais rápido que a luz. Flutuações quânticas microscópicas são esticadas, criando as sementes das futuras galáxias.',
+          mechanisms: ['Campo Inflaton', 'Flutuações Quânticas', 'Expansão Exponencial']
+        },
+        {
+          id: 'quarks',
+          shortName: 'Quarks',
+          title: 'Sopa de Quarks & Nucleossíntese',
+          time: '10⁻⁶ s a 3 min',
+          temp: '10¹² → 10⁹ K',
+          scale: 'Plasma Denso',
+          force: 'Força Nuclear Forte',
+          consensus: 'Confirmado em Colisores',
+          consensusColor: '#10b981',
+          desc: 'Um plasma turbulento de quarks, glúons e fótons resfria o suficiente para formar prótons e nêutrons. Nos primeiros três minutos, a fusão nuclear sintetiza os primeiros núcleos de hidrogênio e hélio.',
+          mechanisms: ['Plasma Quark-Glúon', 'Força Forte', 'Nucleossíntese Primordial']
+        },
+        {
+          id: 'recombinacao',
+          shortName: 'CMB',
+          title: 'Recombinação & Radiação de Fundo',
+          time: '380.000 anos',
+          temp: '3.000 K',
+          scale: '1/1100 da atual',
+          force: 'Eletromagnetismo',
+          consensus: 'Observado (Planck/WMAP)',
+          consensusColor: '#10b981',
+          desc: 'O universo esfria o bastante para elétrons se ligarem aos núcleos, formando átomos neutros. A névoa opaca se dissipa e a luz viaja livremente pela primeira vez, gerando a Radiação Cósmica de Fundo.',
+          mechanisms: ['Átomos Neutros', 'Desacoplamento de Fótons', 'Flutuações Térmicas']
+        },
+        {
+          id: 'primeiras-estrelas',
+          shortName: 'Estrelas',
+          title: 'Primeiras Estrelas & Supernovas',
+          time: '200 milhões de anos',
+          temp: '60 K (média)',
+          scale: 'Fim da Idade das Trevas',
+          force: 'Gravidade',
+          consensus: 'Observado (JWST)',
+          consensusColor: '#10b981',
+          desc: 'Nuvens primordiais de hidrogênio colapsam sob gravidade, acendendo estrelas gigantescas e azuis (População III). Suas explosões em supernovas espalham carbono, oxigênio e ferro pelo cosmos.',
+          mechanisms: ['Colapso Gravitacional', 'Fusão Estelar', 'Supernovas']
+        },
+        {
+          id: 'galaxias',
+          shortName: 'Hoje',
+          title: 'Era das Galáxias & Hoje',
+          time: '1 bi a 13,8 bi anos',
+          temp: '2,725 K',
+          scale: '93 bi anos-luz',
+          force: 'Energia Escura + Gravidade',
+          consensus: 'Era Atual',
+          consensusColor: '#38bdf8',
+          desc: 'Bilhões de galáxias espirais e elípticas giram em uma vasta teia cósmica. A energia escura assume o controle, acelerando a expansão do espaço enquanto a humanidade observa suas origens.',
+          mechanisms: ['Matéria Escura', 'Energia Escura', 'Teia Cósmica']
+        }
+      ];
+
+      const BIG_FINALS = {
+        'big-freeze': {
+          id: 'big-freeze',
+          shortName: 'Big Freeze',
+          title: 'Big Freeze (Morte Térmica)',
+          time: '10¹⁴ a 10¹⁰⁰ anos',
+          temp: '→ 0,000001 K',
+          scale: 'Expansão Eterna',
+          force: 'Entropia & Energia Escura',
+          consensus: 'Mais aceito atualmente',
+          consensusColor: '#10b981',
+          desc: 'A expansão continua para sempre. Galáxias somem além do horizonte, estrelas esgotam seu combustível e apagam em anãs negras. Por fim, até buracos negros evaporam lentamente via Radiação Hawking.',
+          mechanisms: ['Energia Escura', 'Entropia Máxima', 'Radiação Hawking']
+        },
+        'big-rip': {
+          id: 'big-rip',
+          shortName: 'Big Rip',
+          title: 'Big Rip (O Grande Rasgo)',
+          time: '~22 bi anos no futuro',
+          temp: 'Divergente',
+          scale: 'Expansão Infinita',
+          force: 'Energia Fantasma',
+          consensus: 'Hipotético',
+          consensusColor: '#a855f7',
+          desc: 'Se a densidade da energia escura crescer com o tempo, a expansão acelera violentamente até vencer a gravidade e as forças nucleares — rasgando galáxias, estrelas, planetas e até o próprio tecido atômico.',
+          mechanisms: ['Energia Fantasma', 'Ruptura do Espaço-Tempo', 'Aceleração Descontrolada']
+        },
+        'big-crunch': {
+          id: 'big-crunch',
+          shortName: 'Big Crunch',
+          title: 'Big Crunch (O Grande Colapso)',
+          time: 'Futuro Finito',
+          temp: '→ 10³² K (Blueshift)',
+          scale: 'Contração → 0',
+          force: 'Gravidade Dominante',
+          consensus: 'Hipotético',
+          consensusColor: '#fb7185',
+          desc: 'A gravidade total do universo supera a expansão, freando-a e invertendo o movimento. Toda a matéria cai de volta ao centro, comprimindo a luz em blueshift até esmagar tudo em uma singularidade ardente.',
+          mechanisms: ['Universo Fechado', 'Colapso Gravitacional', 'Blueshift Extremo']
+        },
+        'big-bounce': {
+          id: 'big-bounce',
+          shortName: 'Big Bounce',
+          title: 'Big Bounce (O Grande Rebote)',
+          time: 'Eterno (Cíclico)',
+          temp: 'Oscilante (K ↔ 10³² K)',
+          scale: 'Contração ⇄ Expansão',
+          force: 'Gravidade Quântica',
+          consensus: 'Cíclico / Hipotético',
+          consensusColor: '#f59e0b',
+          desc: 'Em vez de colapsar em uma singularidade infinita, efeitos de gravidade quântica em densidade crítica fazem o universo rebotar — disparando um novo Big Bang em um ciclo cósmico sem fim.',
+          mechanisms: ['Gravidade Quântica em Loop', 'Densidade Crítica', 'Cosmologia Cíclica']
+        },
+        'vacuum-decay': {
+          id: 'vacuum-decay',
+          shortName: 'Falso Vácuo',
+          title: 'Decaimento do Falso Vácuo',
+          time: 'Imprevisível (Quântico)',
+          temp: 'Transição de Fase',
+          scale: 'Bolha à Vel. da Luz',
+          force: 'Campo de Higgs',
+          consensus: 'Hipotético (Quântico)',
+          consensusColor: '#10b981',
+          desc: 'Se o vácuo atual for metaestável, um tunelamento quântico pode criar uma bolha de vácuo verdadeiro que se expande à velocidade da luz, reescrevendo instantaneamente as leis da física por onde passa.',
+          mechanisms: ['Campo de Higgs', 'Tunelamento Quântico', 'Transição de Fase']
+        }
+      };
+
+      /* ======================================================================
+         2. ESTADO GLOBAL DA APLICAÇÃO
+         ====================================================================== */
+      const state = {
+        stepIndex: 0, // 0..5 = Eras históricas, 6 = Big Final selecionado
+        selectedFinal: 'big-freeze',
+        isPlaying: false,
+        autoTimer: 0,
+        stepDuration: 9.0, // segundos por era no modo automático
+        eraTime: 0,
+        bounceCycle: 1,
+        bouncePhase: 'collapse', // 'collapse' | 'flash' | 'expand'
+        mouse: { x: 0, y: 0, normX: 0, normY: 0, active: false }
+      };
+
+      /* ======================================================================
+         3. ELEMENTOS DO DOM
+         ====================================================================== */
+      const canvas = document.getElementById('cosmos-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const teleTime = document.getElementById('tele-time');
+      const teleTemp = document.getElementById('tele-temp');
+      const teleScale = document.getElementById('tele-scale');
+      const teleForce = document.getElementById('tele-force');
+
+      const panelConsensus = document.getElementById('panel-consensus');
+      const panelTitle = document.getElementById('panel-title');
+      const panelTime = document.getElementById('panel-time');
+      const panelDesc = document.getElementById('panel-desc');
+      const panelMechanisms = document.getElementById('panel-mechanisms');
+      const sciencePanel = document.getElementById('science-panel');
+      const panelToggle = document.getElementById('panel-toggle');
+
+      const cycleBadge = document.getElementById('cycle-badge');
+      const cinemaBtn = document.getElementById('cinema-btn');
+      const cinemaText = document.getElementById('cinema-text');
+
+      const prevBtn = document.getElementById('prev-btn');
+      const playBtn = document.getElementById('play-btn');
+      const nextBtn = document.getElementById('next-btn');
+      const scrubberTrack = document.getElementById('scrubber-track');
+      const scrubberFill = document.getElementById('scrubber-fill');
+      const scrubberMarkers = document.getElementById('scrubber-markers');
+      const finalBtns = document.querySelectorAll('.final-btn');
+
+      /* ======================================================================
+         4. ATUALIZAÇÃO DE INTERFACE & NAVEGAÇÃO
+         ====================================================================== */
+      function getCurrentData() {
+        return state.stepIndex < 6
+          ? HISTORICAL_ERAS[state.stepIndex]
+          : BIG_FINALS[state.selectedFinal];
+      }
+
+      function renderMarkers() {
+        const labels = [...HISTORICAL_ERAS.map(e => e.shortName), BIG_FINALS[state.selectedFinal].shortName];
+        scrubberMarkers.innerHTML = labels.map((label, idx) => `
+          <button class="marker-btn ${idx === state.stepIndex ? 'active' : ''}" data-step="${idx}">
+            <span class="marker-pip"></span>
+            <span class="marker-label">${label}</span>
+          </button>
+        `).join('');
+
+        scrubberMarkers.querySelectorAll('.marker-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            goToStep(Number(btn.dataset.step));
+          });
+        });
+      }
+
+      function updateUI() {
+        const data = getCurrentData();
+
+        // HUD Telemetria
+        teleTime.textContent = data.time;
+        teleTemp.textContent = data.temp;
+        teleScale.textContent = data.scale;
+        teleForce.textContent = data.force;
+
+        // Painel Científico
+        panelConsensus.textContent = data.consensus;
+        panelConsensus.style.color = data.consensusColor;
+        panelConsensus.style.borderColor = data.consensusColor + '55';
+        panelConsensus.style.background = data.consensusColor + '1a';
+
+        panelTitle.textContent = data.title;
+        panelTime.textContent = data.time;
+        panelDesc.textContent = data.desc;
+        panelMechanisms.innerHTML = data.mechanisms
+          .map(m => `<span class="mech-tag">${m}</span>`).join('');
+
+        // Barra de progresso
+        const progress = (state.stepIndex / 6) * 100;
+        scrubberFill.style.width = `${progress}%`;
+
+        // Contador Big Bounce
+        const isBounce = state.stepIndex === 6 && state.selectedFinal === 'big-bounce';
+        cycleBadge.classList.toggle('visible', isBounce);
+        if (isBounce) {
+          cycleBadge.textContent = `Ciclo Cósmico #${state.bounceCycle}`;
+        }
+
+        // Botões de Big Finals
+        finalBtns.forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.final === state.selectedFinal);
+        });
+
+        renderMarkers();
+      }
+
+      function goToStep(index) {
+        state.stepIndex = Math.max(0, Math.min(6, index));
+        state.eraTime = 0;
+        state.autoTimer = 0;
+        if (state.stepIndex === 6 && state.selectedFinal === 'big-bounce') {
+          state.bounceCycle = 1;
+          state.bouncePhase = 'collapse';
+        }
+        resetSceneParticles();
+        updateUI();
+      }
+
+      function togglePlay() {
+        state.isPlaying = !state.isPlaying;
+        playBtn.textContent = state.isPlaying ? '⏸' : '▶';
+        if (state.isPlaying && state.stepIndex === 6) {
+          goToStep(0);
+        }
+      }
+
+      // Eventos de UI
+      prevBtn.addEventListener('click', () => goToStep(state.stepIndex - 1));
+      nextBtn.addEventListener('click', () => goToStep(state.stepIndex + 1));
+      playBtn.addEventListener('click', togglePlay);
+
+      scrubberTrack.addEventListener('click', (e) => {
+        const rect = scrubberTrack.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        goToStep(Math.round(ratio * 6));
+      });
+
+      finalBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedFinal = btn.dataset.final;
+          goToStep(6);
+        });
+      });
+
+      panelToggle.addEventListener('click', () => {
+        const minimized = sciencePanel.classList.toggle('minimized');
+        panelToggle.textContent = minimized ? '+' : '—';
+      });
+
+      cinemaBtn.addEventListener('click', () => {
+        const active = document.body.classList.toggle('cinema-mode');
+        cinemaText.textContent = active ? 'Sair do Cinema' : 'Modo Cinema';
+      });
+
+      // Atalhos de Teclado
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'ArrowRight') goToStep(state.stepIndex + 1);
+        else if (e.code === 'ArrowLeft') goToStep(state.stepIndex - 1);
+        else if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlay();
+        } else if (e.code === 'KeyC') {
+          cinemaBtn.click();
+        }
+      });
+
+      /* ======================================================================
+         5. MOTOR GRÁFICO CANVAS (DPI/RETINA + 11 SIMULAÇÕES PROCEDURAIS)
+         ====================================================================== */
+      let W = 0, H = 0, CX = 0, CY = 0, DPR = 1;
+      let particles = [];
+      let shockwaves = [];
+      let galaxies = [];
+      let supernovas = [];
+      let vacuumBubble = { x: 0, y: 0, radius: 0, maxRadius: 0 };
+
+      function resizeCanvas() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        CX = W / 2;
+        CY = H / 2;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        resetSceneParticles();
+      }
+
+      // Interação Mouse / Toque
+      function updatePointer(clientX, clientY) {
+        state.mouse.x = clientX;
+        state.mouse.y = clientY;
+        state.mouse.normX = (clientX / W - 0.5) * 2;
+        state.mouse.normY = (clientY / H - 0.5) * 2;
+        state.mouse.active = true;
+      }
+
+      window.addEventListener('mousemove', e => updatePointer(e.clientX, e.clientY));
+      window.addEventListener('touchmove', e => {
+        if (e.touches[0]) updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      function resetSceneParticles() {
+        const eraId = getCurrentData().id;
+        particles = [];
+        shockwaves = [];
+        galaxies = [];
+        supernovas = [];
+
+        const count = Math.min(260, Math.floor((W * H) / 4800));
+
+        if (eraId === 'big-bang') {
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = Math.random() * 4.5 + 0.6;
+            particles.push({
+              x: CX, y: CY,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed,
+              size: Math.random() * 2.4 + 0.6,
+              color: Math.random() > 0.35 ? '#fef08a' : (Math.random() > 0.5 ? '#f59e0b' : '#ffffff'),
+              life: Math.random()
+            });
+          }
+          shockwaves.push({ r: 2, alpha: 1 });
+        }
+
+        else if (eraId === 'inflacao') {
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.random() * Math.max(W, H) * 0.6;
+            particles.push({
+              angle, dist,
+              speed: Math.random() * 10 + 6,
+              color: Math.random() > 0.5 ? '#38bdf8' : '#a855f7',
+              width: Math.random() * 2 + 0.8
+            });
+          }
+        }
+
+        else if (eraId === 'quarks') {
+          const colors = ['#ec4899', '#f97316', '#38bdf8', '#a855f7', '#facc15'];
+          for (let i = 0; i < Math.min(180, count); i++) {
+            particles.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              vx: (Math.random() - 0.5) * 3.8,
+              vy: (Math.random() - 0.5) * 3.8,
+              size: Math.random() * 3.2 + 1.4,
+              color: colors[Math.floor(Math.random() * colors.length)]
+            });
+          }
+        }
+
+        else if (eraId === 'recombinacao') {
+          for (let i = 0; i < 45; i++) {
+            particles.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              r: Math.random() * 140 + 70,
+              hot: Math.random() > 0.48,
+              phase: Math.random() * Math.PI * 2
+            });
+          }
+        }
+
+        else if (eraId === 'primeiras-estrelas') {
+          for (let i = 0; i < count; i++) {
+            particles.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              size: Math.random() * 2.2 + 0.6,
+              alpha: Math.random(),
+              twinkle: Math.random() * 0.03 + 0.01,
+              blue: Math.random() > 0.25
+            });
+          }
+        }
+
+        else if (eraId === 'galaxias' || eraId === 'big-freeze' || eraId === 'big-rip') {
+          // Campo estelar
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.random() * Math.hypot(CX, CY);
+            particles.push({
+              x: CX + Math.cos(angle) * dist,
+              y: CY + Math.sin(angle) * dist,
+              angle, dist,
+              size: Math.random() * 1.9 + 0.4,
+              alpha: Math.random() * 0.8 + 0.2,
+              hue: eraId === 'big-freeze' ? '#bae6fd' : (Math.random() > 0.7 ? '#38bdf8' : '#ffffff')
+            });
+          }
+          // Galáxias espirais
+          const gCount = eraId === 'big-freeze' ? 5 : 7;
+          for (let i = 0; i < gCount; i++) {
+            const angle = (i / gCount) * Math.PI * 2 + Math.random() * 0.6;
+            const dist = Math.random() * Math.min(W, H) * 0.34 + 55;
+            galaxies.push({
+              x: CX + Math.cos(angle) * dist,
+              y: CY + Math.sin(angle) * dist,
+              angle, dist,
+              rot: Math.random() * Math.PI * 2,
+              rotSpeed: (Math.random() * 0.008 + 0.004) * (Math.random() > 0.5 ? 1 : -1),
+              size: Math.random() * 34 + 24,
+              color: i % 2 === 0 ? '#38bdf8' : '#a855f7'
+            });
+          }
+        }
+
+        else if (eraId === 'big-crunch' || eraId === 'big-bounce') {
+          for (let i = 0; i < count; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const dist = Math.random() * Math.hypot(CX, CY) * 1.05 + 30;
+            particles.push({
+              angle, dist,
+              origDist: dist,
+              speed: Math.random() * 1.4 + 0.7,
+              size: Math.random() * 2.2 + 0.6
+            });
+          }
+        }
+
+        else if (eraId === 'vacuum-decay') {
+          for (let i = 0; i < count; i++) {
+            particles.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              size: Math.random() * 2 + 0.5,
+              alpha: Math.random() * 0.8 + 0.2,
+              color: Math.random() > 0.75 ? '#38bdf8' : '#ffffff'
+            });
+          }
+          vacuumBubble = {
+            x: CX + (Math.random() - 0.5) * W * 0.25,
+            y: CY + (Math.random() - 0.5) * H * 0.25,
+            radius: 0,
+            maxRadius: Math.hypot(W, H) * 1.15
+          };
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         FUNÇÃO AUXILIAR: DESENHAR GALÁXIA ESPIRAL
+         ---------------------------------------------------------------------- */
+      function drawGalaxy(x, y, size, rot, color, alpha, stretch = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.scale(stretch, 1 / Math.sqrt(stretch));
+        ctx.globalAlpha = alpha;
+
+        // Núcleo brilhante
+        const grad = ctx.createRadialGradient(0, 0, 1, 0, 0, size);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.25, color);
+        grad.addColorStop(1, 'transparent');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, size, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Braços espirais
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.6;
+        for (let arm = 0; arm < 2; arm++) {
+          ctx.beginPath();
+          for (let t = 0; t < 3.4; t += 0.18) {
+            const r = t * (size * 0.28);
+            const a = t * 1.4 + arm * Math.PI;
+            const px = Math.cos(a) * r;
+            const py = Math.sin(a) * r * 0.65;
+            if (t === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      /* ----------------------------------------------------------------------
+         LOOP PRINCIPAL DE ANIMAÇÃO (60 FPS)
+         ---------------------------------------------------------------------- */
+      let lastTime = performance.now();
+
+      function animate(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        state.eraTime += dt;
+
+        // Modo Jornada Automática
+        if (state.isPlaying) {
+          state.autoTimer += dt;
+          if (state.autoTimer >= state.stepDuration) {
+            state.autoTimer = 0;
+            if (state.stepIndex < 6) {
+              goToStep(state.stepIndex + 1);
+            } else {
+              state.isPlaying = false;
+              playBtn.textContent = '▶';
+            }
+          }
+        }
+
+        const eraId = getCurrentData().id;
+        const px = state.mouse.normX * 22;
+        const py = state.mouse.normY * 22;
+
+        // Limpeza com leve rastro para suavidade cinematográfica
+        ctx.fillStyle = eraId === 'big-rip' ? 'rgba(6, 4, 16, 0.28)' : 'rgba(3, 5, 12, 0.26)';
+        ctx.fillRect(0, 0, W, H);
+
+        /* 1. BIG BANG */
+        if (eraId === 'big-bang') {
+          const pulse = 1 + Math.sin(state.eraTime * 6) * 0.15;
+          const coreGrad = ctx.createRadialGradient(CX - px * 0.3, CY - py * 0.3, 2, CX - px * 0.3, CY - py * 0.3, 140 * pulse);
+          coreGrad.addColorStop(0, '#ffffff');
+          coreGrad.addColorStop(0.2, '#fde047');
+          coreGrad.addColorStop(0.5, 'rgba(245, 158, 11, 0.35)');
+          coreGrad.addColorStop(1, 'transparent');
+          ctx.fillStyle = coreGrad;
+          ctx.beginPath();
+          ctx.arc(CX - px * 0.3, CY - py * 0.3, 140 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (Math.random() < 0.04) shockwaves.push({ r: 8, alpha: 0.9 });
+          for (let i = shockwaves.length - 1; i >= 0; i--) {
+            const sw = shockwaves[i];
+            sw.r += 240 * dt;
+            sw.alpha -= 0.65 * dt;
+            if (sw.alpha <= 0) { shockwaves.splice(i, 1); continue; }
+            ctx.strokeStyle = `rgba(253, 224, 71, ${sw.alpha})`;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.arc(CX - px * 0.3, CY - py * 0.3, sw.r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          for (const p of particles) {
+            p.x += p.vx * (1 + state.eraTime * 0.2);
+            p.y += p.vy * (1 + state.eraTime * 0.2);
+            if (p.x < 0 || p.x > W || p.y < 0 || p.y > H) {
+              p.x = CX; p.y = CY;
+            }
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x - px * 0.5, p.y - py * 0.5, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        /* 2. INFLAÇÃO CÓSMICA */
+        else if (eraId === 'inflacao') {
+          const maxD = Math.hypot(CX, CY);
+          for (const p of particles) {
+            const prevDist = p.dist;
+            p.dist += p.speed * (1 + p.dist * 0.015);
+            if (p.dist > maxD) p.dist = Math.random() * 35 + 5;
+
+            const x1 = CX + Math.cos(p.angle) * prevDist - px;
+            const y1 = CY + Math.sin(p.angle) * prevDist - py;
+            const x2 = CX + Math.cos(p.angle) * p.dist - px;
+            const y2 = CY + Math.sin(p.angle) * p.dist - py;
+
+            ctx.strokeStyle = p.color;
+            ctx.lineWidth = p.width;
+            ctx.globalAlpha = Math.min(1, p.dist / 140);
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        /* 3. SOPA DE QUARKS & NUCLEOSSÍNTESE */
+        else if (eraId === 'quarks') {
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > W) p.vx *= -1;
+            if (p.y < 0 || p.y > H) p.vy *= -1;
+
+            // Perturbação sutil com o mouse
+            if (state.mouse.active) {
+              const dx = p.x - state.mouse.x;
+              const dy = p.y - state.mouse.y;
+              const d = Math.hypot(dx, dy);
+              if (d < 90 && d > 1) {
+                p.vx += (dx / d) * 0.12;
+                p.vy += (dy / d) * 0.12;
+              }
+            }
+
+            // Conexões da Força Forte (fusão)
+            for (let j = i + 1; j < Math.min(i + 10, particles.length); j++) {
+              const q = particles[j];
+              const d = Math.hypot(p.x - q.x, p.y - q.y);
+              if (d < 65) {
+                ctx.strokeStyle = `rgba(236, 72, 153, ${(1 - d / 65) * 0.45})`;
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(q.x, q.y);
+                ctx.stroke();
+              }
+            }
+
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        /* 4. RECOMBINAÇÃO & RADIAÇÃO CÓSMICA DE FUNDO (CMB) */
+        else if (eraId === 'recombinacao') {
+          const clarity = Math.min(1, state.eraTime / 4.5);
+          for (const p of particles) {
+            const x = p.x + Math.sin(state.eraTime * 0.4 + p.phase) * 18 - px * 0.6;
+            const y = p.y + Math.cos(state.eraTime * 0.35 + p.phase) * 18 - py * 0.6;
+            const grad = ctx.createRadialGradient(x, y, 5, x, y, p.r);
+            if (p.hot) {
+              grad.addColorStop(0, `rgba(245, 158, 11, ${0.22 * clarity + 0.08})`);
+              grad.addColorStop(1, 'transparent');
+            } else {
+              grad.addColorStop(0, `rgba(56, 189, 248, ${0.22 * clarity + 0.06})`);
+              grad.addColorStop(1, 'transparent');
+            }
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(x, y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Névoa âmbar inicial dissipando
+          if (clarity < 1) {
+            ctx.fillStyle = `rgba(245, 158, 11, ${(1 - clarity) * 0.35})`;
+            ctx.fillRect(0, 0, W, H);
+          }
+        }
+
+        /* 5. PRIMEIRAS ESTRELAS & SUPERNOVAS */
+        else if (eraId === 'primeiras-estrelas') {
+          for (const p of particles) {
+            p.alpha += p.twinkle;
+            if (p.alpha > 1 || p.alpha < 0.2) p.twinkle *= -1;
+            ctx.fillStyle = p.blue ? '#7dd3fc' : '#ffffff';
+            ctx.globalAlpha = p.alpha;
+            ctx.beginPath();
+            ctx.arc(p.x - px * 0.5, p.y - py * 0.5, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // Explosões periódicas de Supernovas
+          if (Math.random() < 0.025) {
+            supernovas.push({
+              x: Math.random() * W * 0.8 + W * 0.1,
+              y: Math.random() * H * 0.8 + H * 0.1,
+              r: 2,
+              alpha: 1
+            });
+          }
+          for (let i = supernovas.length - 1; i >= 0; i--) {
+            const sn = supernovas[i];
+            sn.r += 95 * dt;
+            sn.alpha -= 0.75 * dt;
+            if (sn.alpha <= 0) { supernovas.splice(i, 1); continue; }
+            const g = ctx.createRadialGradient(sn.x, sn.y, 1, sn.x, sn.y, sn.r);
+            g.addColorStop(0, `rgba(255, 255, 255, ${sn.alpha})`);
+            g.addColorStop(0.4, `rgba(56, 189, 248, ${sn.alpha * 0.7})`);
+            g.addColorStop(1, 'transparent');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(sn.x, sn.y, sn.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        /* 6. ERA DAS GALÁXIAS & HOJE */
+        else if (eraId === 'galaxias') {
+          for (const p of particles) {
+            ctx.fillStyle = p.hue;
+            ctx.globalAlpha = p.alpha;
+            ctx.beginPath();
+            ctx.arc(p.x - px * 0.4, p.y - py * 0.4, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          for (const g of galaxies) {
+            g.rot += g.rotSpeed;
+            g.dist += 2.5 * dt;
+            if (g.dist > Math.hypot(CX, CY) * 0.9) g.dist = 45;
+            const gx = CX + Math.cos(g.angle) * g.dist - px;
+            const gy = CY + Math.sin(g.angle) * g.dist - py;
+            drawGalaxy(gx, gy, g.size, g.rot, g.color, 0.88);
+          }
+        }
+
+        /* 7A. BIG FREEZE (MORTE TÉRMICA) */
+        else if (eraId === 'big-freeze') {
+          const chill = Math.min(1, state.eraTime / 8);
+          for (const p of particles) {
+            p.dist += 6 * dt;
+            const x = CX + Math.cos(p.angle) * p.dist - px * 0.3;
+            const y = CY + Math.sin(p.angle) * p.dist - py * 0.3;
+            ctx.fillStyle = chill > 0.45 ? '#93c5fd' : '#fca5a5';
+            ctx.globalAlpha = Math.max(0.08, p.alpha * (1 - chill * 0.78));
+            ctx.beginPath();
+            ctx.arc(x, y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          for (const g of galaxies) {
+            g.rot += g.rotSpeed * 0.3;
+            g.dist += 14 * dt;
+            const gx = CX + Math.cos(g.angle) * g.dist - px * 0.5;
+            const gy = CY + Math.sin(g.angle) * g.dist - py * 0.5;
+            const fade = Math.max(0.06, 0.75 - chill * 0.68);
+            drawGalaxy(gx, gy, g.size * 0.85, g.rot, '#7dd3fc', fade);
+          }
+
+          // Lentos flashes de evaporação Hawking
+          if (Math.random() < 0.015) {
+            supernovas.push({ x: Math.random() * W, y: Math.random() * H, r: 1, alpha: 0.7 });
+          }
+          for (let i = supernovas.length - 1; i >= 0; i--) {
+            const sn = supernovas[i];
+            sn.r += 35 * dt;
+            sn.alpha -= 0.9 * dt;
+            if (sn.alpha <= 0) { supernovas.splice(i, 1); continue; }
+            ctx.strokeStyle = `rgba(125, 211, 252, ${sn.alpha})`;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(sn.x, sn.y, sn.r, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+
+        /* 7B. BIG RIP (O GRANDE RASGO) */
+        else if (eraId === 'big-rip') {
+          const intensity = Math.min(3.5, 0.6 + state.eraTime * 0.35);
+          const shakeX = (Math.random() - 0.5) * intensity * 3.5;
+          const shakeY = (Math.random() - 0.5) * intensity * 3.5;
+
+          ctx.save();
+          ctx.translate(shakeX, shakeY);
+
+          for (const p of particles) {
+            const prevD = p.dist;
+            p.dist += (18 + p.dist * 0.16 * intensity) * dt;
+            if (p.dist > Math.hypot(CX, CY) * 1.15) p.dist = Math.random() * 50 + 10;
+
+            const x1 = CX + Math.cos(p.angle) * prevD;
+            const y1 = CY + Math.sin(p.angle) * prevD;
+            const x2 = CX + Math.cos(p.angle) * p.dist;
+            const y2 = CY + Math.sin(p.angle) * p.dist;
+
+            ctx.strokeStyle = Math.random() > 0.5 ? '#a855f7' : '#38bdf8';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+          }
+
+          for (const g of galaxies) {
+            g.rot += g.rotSpeed * 3;
+            g.dist += (24 + g.dist * 0.12) * dt;
+            if (g.dist > Math.hypot(CX, CY)) g.dist = 40;
+            const gx = CX + Math.cos(g.angle) * g.dist;
+            const gy = CY + Math.sin(g.angle) * g.dist;
+            drawGalaxy(gx, gy, g.size, g.angle, '#a855f7', 0.85, 1 + intensity * 0.55);
+          }
+
+          ctx.restore();
+        }
+
+        /* 7C. BIG CRUNCH (O GRANDE COLAPSO) */
+        else if (eraId === 'big-crunch') {
+          const maxD = Math.hypot(CX, CY);
+          let avgDist = 0;
+
+          for (const p of particles) {
+            p.dist -= (45 + (maxD - p.dist) * 0.25) * p.speed * dt;
+            if (p.dist < 6) p.dist = maxD;
+            avgDist += p.dist;
+
+            const heat = 1 - Math.min(1, p.dist / maxD);
+            const x = CX + Math.cos(p.angle) * p.dist - px * 0.4;
+            const y = CY + Math.sin(p.angle) * p.dist - py * 0.4;
+
+            // Blueshift: azul -> laranja -> branco ofuscante
+            ctx.fillStyle = heat > 0.78 ? '#ffffff' : (heat > 0.45 ? '#fb923c' : '#38bdf8');
+            ctx.beginPath();
+            ctx.arc(x, y, p.size * (1 + heat), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Singularidade pulsante no centro
+          const coreR = 26 + Math.sin(state.eraTime * 9) * 8;
+          const grad = ctx.createRadialGradient(CX, CY, 2, CX, CY, coreR * 3);
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.35, '#fb7185');
+          grad.addColorStop(1, 'transparent');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(CX, CY, coreR * 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        /* 7D. BIG BOUNCE (O GRANDE REBOTE — CICLO CONTÍNUO) */
+        else if (eraId === 'big-bounce') {
+          const cyclePeriod = 6.5;
+          const t = (state.eraTime % cyclePeriod) / cyclePeriod; // 0..1
+
+          // Detecta novo ciclo
+          const currentCycle = Math.floor(state.eraTime / cyclePeriod) + 1;
+          if (currentCycle !== state.bounceCycle) {
+            state.bounceCycle = currentCycle;
+            cycleBadge.textContent = `Ciclo Cósmico #${state.bounceCycle}`;
+          }
+
+          // 0..0.45 colapso | 0.45..0.55 flash quântico | 0.55..1.0 nova expansão
+          let scaleFactor;
+          if (t < 0.45) {
+            scaleFactor = 1 - (t / 0.45) * 0.94;
+          } else if (t < 0.55) {
+            scaleFactor = 0.06;
+          } else {
+            scaleFactor = 0.06 + ((t - 0.55) / 0.45) * 0.94;
+          }
+
+          for (const p of particles) {
+            const d = p.origDist * scaleFactor;
+            const x = CX + Math.cos(p.angle) * d - px * 0.3;
+            const y = CY + Math.sin(p.angle) * d - py * 0.3;
+            ctx.fillStyle = scaleFactor < 0.25 ? '#fef08a' : (t < 0.5 ? '#fb923c' : '#38bdf8');
+            ctx.beginPath();
+            ctx.arc(x, y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          if (t >= 0.43 && t <= 0.58) {
+            const flashAlpha = 1 - Math.abs(t - 0.5) / 0.08;
+            const grad = ctx.createRadialGradient(CX, CY, 4, CX, CY, 220);
+            grad.addColorStop(0, `rgba(255, 255, 255, ${flashAlpha})`);
+            grad.addColorStop(0.4, `rgba(245, 158, 11, ${flashAlpha * 0.7})`);
+            grad.addColorStop(1, 'transparent');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(CX, CY, 220, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        /* 7E. DECAIMENTO DO FALSO VÁCUO (VACUUM DECAY) */
+        else if (eraId === 'vacuum-decay') {
+          vacuumBubble.radius += 165 * dt;
+          if (vacuumBubble.radius > vacuumBubble.maxRadius) {
+            vacuumBubble.radius = 0;
+            vacuumBubble.x = CX + (Math.random() - 0.5) * W * 0.35;
+            vacuumBubble.y = CY + (Math.random() - 0.5) * H * 0.35;
+          }
+
+          for (const p of particles) {
+            const d = Math.hypot(p.x - vacuumBubble.x, p.y - vacuumBubble.y);
+            const inside = d < vacuumBubble.radius;
+
+            if (!inside) {
+              ctx.fillStyle = p.color;
+              ctx.globalAlpha = p.alpha;
+              ctx.beginPath();
+              ctx.arc(p.x - px * 0.3, p.y - py * 0.3, p.size, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              // Novo vácuo reorganizado em grade sutil esmeralda
+              ctx.fillStyle = '#10b981';
+              ctx.globalAlpha = 0.22;
+              ctx.fillRect(p.x - 1, p.y - 1, 2.2, 2.2);
+            }
+          }
+          ctx.globalAlpha = 1;
+
+          // Bolha de vácuo verdadeiro expandindo à velocidade da luz
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(vacuumBubble.x, vacuumBubble.y, vacuumBubble.radius, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#34d399';
+          ctx.shadowColor = '#10b981';
+          ctx.shadowBlur = 24;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      /* ======================================================================
+         6. INICIALIZAÇÃO
+         ====================================================================== */
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      updateUI();
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>

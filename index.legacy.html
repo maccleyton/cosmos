@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COSMOS — Explorando as Fronteiras da Cosmologia</title>
+  <meta name="description" content="Template moderno de cosmologia em HTML, CSS e JavaScript Vanilla. Explore a linha do tempo do universo, fenômenos celestes e a composição cósmica.">
+
+  <!-- Fontes do Google (com fallback seguro para fontes do sistema) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================================================
+       1. VARIÁVEIS CSS (:root) — PERSONALIZE O TEMA AQUI
+       ========================================================================== */
+    :root {
+      /* Paleta Cósmica */
+      --bg-void: #05070e;
+      --bg-deep: #0b1021;
+      --bg-surface: rgba(16, 23, 45, 0.72);
+      --bg-surface-solid: #10172d;
+      --bg-glass: rgba(11, 16, 33, 0.68);
+
+      /* Acentos */
+      --accent-cyan: #38bdf8;
+      --accent-violet: #a855f7;
+      --accent-gold: #f59e0b;
+      --accent-emerald: #10b981;
+
+      /* Textos */
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      /* Bordas e Sombras */
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-glow: rgba(56, 189, 248, 0.45);
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --shadow-glow: 0 0 28px rgba(56, 189, 248, 0.18);
+
+      /* Tipografia */
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-display: 'Space Grotesk', var(--font-sans);
+
+      /* Layout e Espaçamento */
+      --container-max: 1180px;
+      --nav-height: 76px;
+      --radius-sm: 8px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --transition: 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    /* ==========================================================================
+       2. RESET E ESTILOS BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-void);
+      color: var(--text-primary);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    ul {
+      list-style: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--container-max);
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    .section {
+      padding: 6rem 0;
+      position: relative;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 720px;
+      margin: 0 auto 4rem;
+    }
+
+    .section-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .section-subtitle {
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+    }
+
+    /* Botões reutilizáveis */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.75rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      color: #ffffff;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.4);
+    }
+
+    .btn-outline {
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-primary);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(56, 189, 248, 0.08);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================================================
+       3. BARRA DE NAVEGAÇÃO (GLASSMORPHISM + MENU MOBILE)
+       ========================================================================== */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: var(--nav-height);
+      z-index: 1000;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: var(--transition);
+    }
+
+    .navbar .container {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.3rem;
+      letter-spacing: 0.08em;
+    }
+
+    .logo-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, var(--accent-cyan), var(--accent-violet) 70%);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.6);
+      position: relative;
+    }
+
+    .logo-icon::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      transform: rotate(-25deg) scaleY(0.45);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .nav-link {
+      font-size: 0.92rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      position: relative;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: var(--text-primary);
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
+      transition: var(--transition);
+    }
+
+    .nav-link:hover::after,
+    .nav-link.active::after {
+      width: 100%;
+    }
+
+    /* Botão Hambúrguer (Mobile) */
+    .menu-toggle {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 40px;
+      height: 40px;
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .menu-toggle span {
+      display: block;
+      width: 100%;
+      height: 2px;
+      background: var(--text-primary);
+      border-radius: 2px;
+      transition: var(--transition);
+    }
+
+    .menu-toggle.open span:nth-child(1) {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .menu-toggle.open span:nth-child(2) {
+      opacity: 0;
+    }
+    .menu-toggle.open span:nth-child(3) {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+
+    /* ==========================================================================
+       4. SEÇÃO HERO COM CANVAS ESTELAR INTERATIVO
+       ========================================================================== */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding-top: var(--nav-height);
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 0%, #141c3b 0%, var(--bg-void) 75%);
+    }
+
+    #starfield-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 760px;
+      padding: 3rem 0;
+    }
+
+    .hero-title {
+      font-size: clamp(2.6rem, 6vw, 4.5rem);
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      line-height: 1.1;
+    }
+
+    .hero-title span {
+      background: linear-gradient(120deg, var(--accent-cyan), var(--accent-violet), var(--accent-gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-description {
+      font-size: clamp(1.05rem, 2vw, 1.22rem);
+      color: var(--text-secondary);
+      margin-bottom: 2.5rem;
+      max-width: 620px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 3.5rem;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .stat-value {
+      font-family: var(--font-display);
+      font-size: clamp(1.4rem, 3vw, 1.9rem);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       5. LINHA DO TEMPO CÓSMICA
+       ========================================================================== */
+    .timeline-section {
+      background: linear-gradient(180deg, var(--bg-void) 0%, var(--bg-deep) 50%, var(--bg-void) 100%);
+    }
+
+    .timeline {
+      position: relative;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    /* Linha vertical central */
+    .timeline::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, var(--accent-cyan), var(--accent-violet), var(--accent-gold));
+      opacity: 0.55;
+    }
+
+    .timeline-item {
+      position: relative;
+      width: 50%;
+      padding: 1.5rem 2.5rem;
+    }
+
+    .timeline-item:nth-child(odd) {
+      left: 0;
+      text-align: right;
+    }
+
+    .timeline-item:nth-child(even) {
+      left: 50%;
+      text-align: left;
+    }
+
+    /* Ponto luminoso na linha */
+    .timeline-dot {
+      position: absolute;
+      top: 2.1rem;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--bg-void);
+      border: 3px solid var(--accent-cyan);
+      box-shadow: 0 0 14px var(--accent-cyan);
+      z-index: 2;
+      transition: var(--transition);
+    }
+
+    .timeline-item:nth-child(odd) .timeline-dot {
+      right: -8px;
+    }
+
+    .timeline-item:nth-child(even) .timeline-dot {
+      left: -8px;
+    }
+
+    .timeline-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      backdrop-filter: blur(10px);
+      transition: var(--transition);
+    }
+
+    .timeline-item:hover .timeline-card {
+      border-color: var(--border-glow);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .timeline-item:hover .timeline-dot {
+      background: var(--accent-cyan);
+      transform: scale(1.25);
+    }
+
+    .timeline-era {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-gold);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    .timeline-card h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .timeline-card p {
+      font-size: 0.94rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       6. FENÔMENOS & CORPOS CELESTES (FILTROS + CARDS + MODAL)
+       ========================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 3rem;
+    }
+
+    .filter-btn {
+      padding: 0.6rem 1.25rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.02);
+      transition: var(--transition);
+    }
+
+    .filter-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-cyan);
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3);
+    }
+
+    .phenomena-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .phenomenon-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .phenomenon-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-glow);
+    }
+
+    .card-visual {
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      background: radial-gradient(circle at center, rgba(56, 189, 248, 0.12), rgba(5, 7, 14, 0.95));
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-visual svg {
+      width: 110px;
+      height: 110px;
+      transition: transform 0.5s ease;
+    }
+
+    .phenomenon-card:hover .card-visual svg {
+      transform: scale(1.1) rotate(4deg);
+    }
+
+    .card-category {
+      position: absolute;
+      top: 0.9rem;
+      right: 0.9rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      background: rgba(5, 7, 14, 0.75);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-cyan);
+    }
+
+    .card-body {
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .card-body h3 {
+      font-size: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .card-body p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+      flex-grow: 1;
+    }
+
+    .card-cta {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    /* Modal de Ficha Técnica */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 5, 12, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: var(--transition);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-content {
+      background: var(--bg-surface-solid);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      max-width: 620px;
+      width: 100%;
+      padding: 2rem;
+      position: relative;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      transform: translateY(20px) scale(0.97);
+      transition: var(--transition);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open .modal-content {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      transition: var(--transition);
+    }
+
+    .modal-close:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+    }
+
+    .modal-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent-gold);
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-title {
+      font-size: 1.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-desc {
+      color: var(--text-secondary);
+      margin-bottom: 1.75rem;
+      font-size: 0.98rem;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .spec-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 1rem;
+    }
+
+    .spec-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .spec-value {
+      font-family: var(--font-display);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--accent-cyan);
+    }
+
+    .modal-highlights {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1.25rem;
+    }
+
+    .modal-highlights h4 {
+      font-size: 0.95rem;
+      margin-bottom: 0.75rem;
+      color: var(--text-primary);
+    }
+
+    .modal-highlights li {
+      position: relative;
+      padding-left: 1.25rem;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+    }
+
+    .modal-highlights li::before {
+      content: '✦';
+      position: absolute;
+      left: 0;
+      color: var(--accent-violet);
+    }
+
+    /* ==========================================================================
+       7. COMPOSIÇÃO DO UNIVERSO (GRÁFICO INTERATIVO EM CSS/JS PURO)
+       ========================================================================== */
+    .composition-section {
+      background: radial-gradient(circle at 80% 50%, rgba(168, 85, 247, 0.08), transparent 55%),
+                  var(--bg-deep);
+    }
+
+    .composition-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+
+    /* Gráfico Donut em CSS puro (conic-gradient) */
+    .chart-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2rem;
+    }
+
+    .donut-chart {
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--accent-violet) 0% 68%,
+        var(--accent-cyan) 68% 95%,
+        var(--accent-gold) 95% 100%
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 0 40px rgba(168, 85, 247, 0.22);
+      transition: transform 0.4s ease;
+    }
+
+    .donut-hole {
+      width: 175px;
+      height: 175px;
+      border-radius: 50%;
+      background: var(--bg-deep);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1rem;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .donut-percent {
+      font-family: var(--font-display);
+      font-size: 2.6rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 0.35rem;
+    }
+
+    .donut-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* Barras interativas clicáveis */
+    .composition-controls {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .comp-bar-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.25rem;
+      transition: var(--transition);
+    }
+
+    .comp-bar-btn:hover,
+    .comp-bar-btn.active {
+      border-color: var(--border-glow);
+      background: rgba(56, 189, 248, 0.08);
+      transform: translateX(4px);
+    }
+
+    .comp-bar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .comp-bar-track {
+      width: 100%;
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .comp-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Painel de explicação científica */
+    .composition-info {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      box-shadow: var(--shadow-card);
+    }
+
+    .comp-info-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      margin-bottom: 1rem;
+    }
+
+    .composition-info h3 {
+      font-size: 1.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .composition-info p {
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+    }
+
+    .comp-fact {
+      background: rgba(255, 255, 255, 0.03);
+      border-left: 3px solid var(--accent-cyan);
+      padding: 1rem 1.25rem;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.92rem;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       8. RODAPÉ & NEWSLETTER
+       ========================================================================== */
+    .footer {
+      background: var(--bg-void);
+      border-top: 1px solid var(--border-subtle);
+      padding: 5rem 0 2.5rem;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 3rem;
+      margin-bottom: 3.5rem;
+      align-items: start;
+    }
+
+    .footer-brand p {
+      color: var(--text-secondary);
+      margin-top: 1rem;
+      max-width: 420px;
+      font-size: 0.95rem;
+    }
+
+    .newsletter-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 2rem;
+    }
+
+    .newsletter-box h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .newsletter-box p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .newsletter-input {
+      flex: 1;
+      padding: 0.85rem 1.15rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(5, 7, 14, 0.7);
+      color: var(--text-primary);
+      font-size: 0.95rem;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .newsletter-input:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .form-feedback {
+      margin-top: 0.85rem;
+      font-size: 0.88rem;
+      min-height: 1.3em;
+      font-weight: 500;
+    }
+
+    .form-feedback.success {
+      color: var(--accent-emerald);
+    }
+
+    .form-feedback.error {
+      color: #f87171;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       9. RESPONSIVIDADE (TABLET E MOBILE)
+       ========================================================================== */
+    @media (max-width: 900px) {
+      .composition-layout,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+
+      /* Linha do tempo alinhada à esquerda em telas menores */
+      .timeline::before {
+        left: 20px;
+      }
+
+      .timeline-item {
+        width: 100%;
+        padding: 1rem 0 1rem 3.5rem;
+        text-align: left !important;
+        left: 0 !important;
+      }
+
+      .timeline-dot {
+        left: 12px !important;
+        right: auto !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .menu-toggle {
+        display: flex;
+      }
+
+      .nav-links {
+        position: fixed;
+        top: var(--nav-height);
+        left: 0;
+        width: 100%;
+        flex-direction: column;
+        background: rgba(5, 7, 14, 0.96);
+        backdrop-filter: blur(16px);
+        padding: 2rem 1.5rem;
+        gap: 1.5rem;
+        border-bottom: 1px solid var(--border-subtle);
+        transform: translateY(-120%);
+        opacity: 0;
+        pointer-events: none;
+        transition: var(--transition);
+      }
+
+      .nav-links.open {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .hero-stats {
+        grid-template-columns: 1fr;
+        gap: 1.25rem;
+      }
+
+      .specs-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .newsletter-form {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       NAVEGAÇÃO PRINCIPAL
+       ======================================================================== -->
+  <header class="navbar">
+    <div class="container">
+      <a href="#inicio" class="logo" aria-label="Cosmos Início">
+        <span class="logo-icon" aria-hidden="true"></span>
+        <span>COSMOS</span>
+      </a>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu de navegação" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav>
+        <ul class="nav-links" id="nav-links">
+          <li><a href="#inicio" class="nav-link active">Início</a></li>
+          <li><a href="#linha-do-tempo" class="nav-link">Linha do Tempo</a></li>
+          <li><a href="#fenomenos" class="nav-link">Fenômenos</a></li>
+          <li><a href="#composicao" class="nav-link">Composição Cósmica</a></li>
+          <li><a href="#contato" class="nav-link">Contato</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ======================================================================
+         SEÇÃO 1: HERO COM CAMPO ESTELAR INTERATIVO (HTML5 CANVAS)
+         ====================================================================== -->
+    <section id="inicio" class="hero">
+      <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+
+      <div class="container">
+        <div class="hero-content">
+          <span class="section-badge">Observatório Digital de Cosmologia</span>
+          <h1 class="hero-title">
+            Decifrando a Origem e o Destino do <span>Universo</span>
+          </h1>
+          <p class="hero-description">
+            Uma jornada interativa pelos 13,8 bilhões de anos de evolução cósmica — dos primeiros instantes do Big Bang aos mistérios invisíveis da energia e matéria escura.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#linha-do-tempo" class="btn btn-primary">Explorar Linha do Tempo</a>
+            <a href="#fenomenos" class="btn btn-outline">Catálogo Celeste</a>
+          </div>
+
+          <div class="hero-stats">
+            <div>
+              <div class="stat-value">13,8 bi</div>
+              <div class="stat-label">Anos de idade estimada</div>
+            </div>
+            <div>
+              <div class="stat-value">93 bi al</div>
+              <div class="stat-label">Diâmetro do universo observável</div>
+            </div>
+            <div>
+              <div class="stat-value">~2 tri</div>
+              <div class="stat-label">Galáxias estimadas no cosmos</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEÇÃO 2: LINHA DO TEMPO CÓSMICA
+         ====================================================================== -->
+    <section id="linha-do-tempo" class="section timeline-section">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-badge">Cronologia Universal</span>
+          <h2 class="section-title">Linha do Tempo Cósmica</h2>
+          <p class="section-subtitle">
+            Os grandes marcos físicos que transformaram uma singularidade primordial na teia cósmica que habitamos hoje.
+          </p>
+        </header>
+
+        <div class="timeline">
+          <article class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-card">
+              <span class="timeline-era">t = 0 segundos</span>
+              <h3>O Big Bang</h3>
+              <p>O espaço, o tempo e toda a energia do universo emergem de um estado extremamente quente e denso, dando início à expansão cósmica.</p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-card">
+              <span class="timeline-era">10⁻³⁶ a 10⁻³² segundos</span>
+              <h3>Inflação Cósmica</h3>
+              <p>Uma expansão exponencial ultrarrápida amplia flutuações quânticas microscópicas, criando as sementes gravitacionais das futuras galáxias.</p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-card">
+              <span class="timeline-era">380.000 anos após o Big Bang</span>
+              <h3>Radiação Cósmica de Fundo</h3>
+              <p>O universo esfria o suficiente para elétrons e prótons formarem átomos neutros. A luz finalmente viaja livremente, criando o eco luminoso mais antigo observável.</p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-card">
+              <span class="timeline-era">~100 a 200 milhões de anos</span>
+              <h3>Primeiras Estrelas (População III)</h3>
+              <p>Nuvens primordiais de hidrogênio e hélio colapsam sob gravidade, acendendo estrelas massivas que encerram a Idade das Trevas Cósmica e forjam elementos pesados.</p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-card">
+              <span class="timeline-era">~9,2 bilhões de anos (há 4,6 bi)</span>
+              <h3>Formação do Sistema Solar</h3>
+              <p>Uma nebulosa enriquecida por antigas supernovas colapsa em um braço espiral da Via Láctea, originando o Sol, os planetas e as condições para a vida na Terra.</p>
+            </div>
+          </article>
+
+          <article class="timeline-item">
+            <span class="timeline-dot" aria-hidden="true"></span>
+            <div class="timeline-card">
+              <span class="timeline-era">13,8 bilhões de anos</span>
+              <h3>Era Atual (Expansão Acelerada)</h3>
+              <p>Dominado pela energia escura, o universo expande-se cada vez mais rápido enquanto a humanidade observa suas próprias origens com telescópios espaciais.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEÇÃO 3: FENÔMENOS & CORPOS CELESTES (FILTROS + MODAL)
+         ====================================================================== -->
+    <section id="fenomenos" class="section">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-badge">Catálogo Interativo</span>
+          <h2 class="section-title">Fenômenos & Corpos Celestes</h2>
+          <p class="section-subtitle">
+            Filtre por categoria e clique em qualquer card para abrir a ficha técnica completa do objeto cósmico.
+          </p>
+        </header>
+
+        <!-- Barra de Filtros -->
+        <div class="filter-bar" role="tablist" aria-label="Filtrar fenômenos celestes">
+          <button class="filter-btn active" data-filter="todos">Todos</button>
+          <button class="filter-btn" data-filter="buracos-negros">Buracos Negros</button>
+          <button class="filter-btn" data-filter="nebulosas">Nebulosas</button>
+          <button class="filter-btn" data-filter="galaxias">Galáxias</button>
+          <button class="filter-btn" data-filter="exoplanetas">Exoplanetas</button>
+        </div>
+
+        <!-- Grade preenchida dinamicamente via JavaScript -->
+        <div class="phenomena-grid" id="phenomena-grid"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         SEÇÃO 4: COMPOSIÇÃO DO UNIVERSO (INTERATIVA)
+         ====================================================================== -->
+    <section id="composicao" class="section composition-section">
+      <div class="container">
+        <header class="section-header">
+          <span class="section-badge">Balanço Energético</span>
+          <h2 class="section-title">Composição do Universo</h2>
+          <p class="section-subtitle">
+            Tudo o que vemos — estrelas, planetas e galáxias — representa apenas uma pequena fração do cosmos. Clique em cada componente abaixo para explorar.
+          </p>
+        </header>
+
+        <div class="composition-layout">
+          <!-- Visualização Donut + Barras clicáveis -->
+          <div class="chart-wrapper">
+            <div class="donut-chart" id="donut-chart" aria-hidden="true">
+              <div class="donut-hole">
+                <span class="donut-percent" id="donut-percent" style="color: var(--accent-violet);">68%</span>
+                <span class="donut-label" id="donut-label">Energia Escura</span>
+              </div>
+            </div>
+
+            <div class="composition-controls">
+              <button class="comp-bar-btn active" data-comp="energia-escura">
+                <div class="comp-bar-header">
+                  <span>Energia Escura</span>
+                  <span style="color: var(--accent-violet);">68%</span>
+                </div>
+                <div class="comp-bar-track">
+                  <div class="comp-bar-fill" style="width: 68%; background: var(--accent-violet);"></div>
+                </div>
+              </button>
+
+              <button class="comp-bar-btn" data-comp="materia-escura">
+                <div class="comp-bar-header">
+                  <span>Matéria Escura</span>
+                  <span style="color: var(--accent-cyan);">27%</span>
+                </div>
+                <div class="comp-bar-track">
+                  <div class="comp-bar-fill" style="width: 27%; background: var(--accent-cyan);"></div>
+                </div>
+              </button>
+
+              <button class="comp-bar-btn" data-comp="materia-barionica">
+                <div class="comp-bar-header">
+                  <span>Matéria Bariônica (Comum)</span>
+                  <span style="color: var(--accent-gold);">5%</span>
+                </div>
+                <div class="comp-bar-track">
+                  <div class="comp-bar-fill" style="width: 5%; background: var(--accent-gold);"></div>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Painel de Explicação Científica -->
+          <div class="composition-info" id="composition-info" aria-live="polite">
+            <span class="comp-info-badge" id="comp-badge" style="background: rgba(168, 85, 247, 0.15); color: var(--accent-violet);">68% do Cosmos</span>
+            <h3 id="comp-title">Energia Escura</h3>
+            <p id="comp-desc">
+              Uma forma misteriosa de energia intrínseca ao próprio tecido do espaço-tempo que exerce uma pressão negativa, impulsionando a expansão acelerada do universo desde há cerca de 5 bilhões de anos.
+            </p>
+            <div class="comp-fact" id="comp-fact">
+              <strong>Evidência observacional:</strong> Descoberta em 1998 através da medição do brilho de supernovas Tipo Ia distantes, que se mostraram mais tênues (e portanto mais distantes) do que o previsto por modelos sem aceleração.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       RODAPÉ E NEWSLETTER
+       ======================================================================== -->
+  <footer id="contato" class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <a href="#inicio" class="logo">
+            <span class="logo-icon" aria-hidden="true"></span>
+            <span>COSMOS</span>
+          </a>
+          <p>
+            Template base de cosmologia desenvolvido inteiramente em HTML5, CSS3 e JavaScript Vanilla. Projetado para divulgação científica, portfólios astronômicos e projetos educacionais.
+          </p>
+        </div>
+
+        <div class="newsletter-box">
+          <h3>Boletim Cósmico</h3>
+          <p>Receba descobertas sobre astrofísica, missões espaciais e novos artigos diretamente no seu e-mail.</p>
+          <form class="newsletter-form" id="newsletter-form" novalidate>
+            <input
+              type="email"
+              id="newsletter-email"
+              class="newsletter-input"
+              placeholder="seu.email@exemplo.com"
+              aria-label="Seu endereço de e-mail"
+              required
+            >
+            <button type="submit" class="btn btn-primary">Inscrever-se</button>
+          </form>
+          <div class="form-feedback" id="form-feedback" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 COSMOS Template. Código aberto para personalização.</span>
+        <span>Feito com HTML, CSS e JavaScript Vanilla ✦</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       MODAL DE FICHA TÉCNICA (FENÔMENOS CELESTES)
+       ======================================================================== -->
+  <div class="modal-backdrop" id="phenomenon-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close" aria-label="Fechar ficha técnica">&times;</button>
+      <span class="modal-tag" id="modal-tag">Categoria</span>
+      <h3 class="modal-title" id="modal-title">Nome do Objeto</h3>
+      <p class="modal-desc" id="modal-desc">Descrição detalhada.</p>
+
+      <div class="specs-grid">
+        <div class="spec-box">
+          <div class="spec-label">Distância da Terra</div>
+          <div class="spec-value" id="modal-distance">—</div>
+        </div>
+        <div class="spec-box">
+          <div class="spec-label">Massa / Escala</div>
+          <div class="spec-value" id="modal-scale">—</div>
+        </div>
+      </div>
+
+      <div class="modal-highlights">
+        <h4>Características Principais</h4>
+        <ul id="modal-highlights"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT VANILLA — INTERATIVIDADE, CANVAS, FILTROS E MODAL
+       ======================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+
+      /* ----------------------------------------------------------------------
+         1. CAMPO ESTELAR INTERATIVO (HTML5 CANVAS COM PARALAXE)
+         ---------------------------------------------------------------------- */
+      const canvas = document.getElementById('starfield-canvas');
+      const ctx = canvas.getContext('2d');
+      let stars = [];
+      let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
+
+      function resizeCanvas() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        initStars();
+      }
+
+      function initStars() {
+        const count = Math.min(180, Math.floor((canvas.width * canvas.height) / 7000));
+        stars = [];
+        for (let i = 0; i < count; i++) {
+          const depth = Math.random() * 2.5 + 0.5; // Define velocidade e paralaxe
+          stars.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            radius: Math.random() * 1.5 + 0.3,
+            depth: depth,
+            alpha: Math.random() * 0.7 + 0.3,
+            twinkleSpeed: Math.random() * 0.02 + 0.005,
+            hue: Math.random() > 0.85 ? (Math.random() > 0.5 ? '#38bdf8' : '#f59e0b') : '#ffffff'
+          });
+        }
+      }
+
+      // Captura movimento do mouse para efeito de paralaxe suave
+      window.addEventListener('mousemove', (e) => {
+        mouse.targetX = (e.clientX / window.innerWidth - 0.5) * 40;
+        mouse.targetY = (e.clientY / window.innerHeight - 0.5) * 40;
+      });
+
+      function animateStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Suavização (lerp) da posição do mouse
+        mouse.x += (mouse.targetX - mouse.x) * 0.05;
+        mouse.y += (mouse.targetY - mouse.y) * 0.05;
+
+        for (const star of stars) {
+          // Deriva lenta para cima
+          star.y -= 0.08 * star.depth;
+          if (star.y < -10) {
+            star.y = canvas.height + 10;
+            star.x = Math.random() * canvas.width;
+          }
+
+          // Cintilação sutil
+          star.alpha += star.twinkleSpeed;
+          if (star.alpha > 1 || star.alpha < 0.25) {
+            star.twinkleSpeed *= -1;
+          }
+
+          const drawX = star.x - mouse.x * star.depth * 0.45;
+          const drawY = star.y - mouse.y * star.depth * 0.45;
+
+          ctx.beginPath();
+          ctx.arc(drawX, drawY, star.radius, 0, Math.PI * 2);
+          ctx.fillStyle = star.hue;
+          ctx.globalAlpha = Math.max(0.15, Math.min(1, star.alpha));
+          ctx.fill();
+        }
+
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(animateStars);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+      animateStars();
+
+      /* ----------------------------------------------------------------------
+         2. MENU MOBILE (HAMBÚRGUER) E DESTAQUE DE LINK ATIVO
+         ---------------------------------------------------------------------- */
+      const menuToggle = document.getElementById('menu-toggle');
+      const navLinks = document.getElementById('nav-links');
+      const navItems = document.querySelectorAll('.nav-link');
+
+      menuToggle.addEventListener('click', () => {
+        const isOpen = navLinks.classList.toggle('open');
+        menuToggle.classList.toggle('open', isOpen);
+        menuToggle.setAttribute('aria-expanded', isOpen);
+      });
+
+      navItems.forEach((link) => {
+        link.addEventListener('click', () => {
+          navLinks.classList.remove('open');
+          menuToggle.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         3. CATÁLOGO DE FENÔMENOS CELESTES (DADOS, FILTROS E MODAL)
+         ---------------------------------------------------------------------- */
+      const phenomenaData = [
+        {
+          id: 'sagittarius-a',
+          name: 'Sagitário A*',
+          category: 'buracos-negros',
+          categoryLabel: 'Buracos Negros',
+          shortDesc: 'O buraco negro supermassivo localizado no coração gravitacional da Via Láctea.',
+          fullDesc: 'Sagitário A* é uma fonte compacta de rádio e o buraco negro supermassivo central da nossa galáxia, fotografado diretamente pelo Event Horizon Telescope em 2022.',
+          distance: '26.670 anos-luz',
+          scale: '4,3 milhões de massas solares',
+          highlights: [
+            'Horizonte de eventos com diâmetro aproximado de 24 milhões de quilômetros.',
+            'Estrelas como S2 orbitam ao seu redor atingindo quase 3% da velocidade da luz.',
+            'Emite flares periódicos de raios-X e infravermelho devido à acreção de gás.'
+          ],
+          svg: `<svg viewBox="0 0 120 120" fill="none">
+                  <ellipse cx="60" cy="60" rx="50" ry="18" stroke="#f59e0b" stroke-width="4" opacity="0.85" transform="rotate(-18 60 60)"/>
+                  <ellipse cx="60" cy="60" rx="38" ry="12" stroke="#38bdf8" stroke-width="2" opacity="0.7" transform="rotate(-18 60 60)"/>
+                  <circle cx="60" cy="60" r="20" fill="#05070e" stroke="#f59e0b" stroke-width="2.5"/>
+                </svg>`
+        },
+        {
+          id: 'nebulosa-orion',
+          name: 'Nebulosa de Órion (M42)',
+          category: 'nebulosas',
+          categoryLabel: 'Nebulosas',
+          shortDesc: 'Um dos berçários estelares mais próximos e brilhantes visíveis a olho nu.',
+          fullDesc: 'Situada na espada da constelação de Órion, M42 é uma vasta nuvem difusa de gás ionizado e poeira onde milhares de novas estrelas e discos protoplanetários estão nascendo.',
+          distance: '1.344 anos-luz',
+          scale: '24 anos-luz de diâmetro',
+          highlights: [
+            'Abriga o Aglomerado do Trapézio, composto por estrelas jovens extremamente quentes.',
+            'Contém centenas de proplyds (discos protoplanetários) em formação.',
+            'Massa estimada em cerca de 2.000 vezes a massa do Sol.'
+          ],
+          svg: `<svg viewBox="0 0 120 120" fill="none">
+                  <circle cx="52" cy="58" r="34" fill="#a855f7" opacity="0.28"/>
+                  <circle cx="70" cy="52" r="28" fill="#38bdf8" opacity="0.25"/>
+                  <circle cx="60" cy="64" r="18" fill="#f59e0b" opacity="0.22"/>
+                  <circle cx="58" cy="58" r="3" fill="#ffffff"/>
+                  <circle cx="66" cy="54" r="2.2" fill="#38bdf8"/>
+                  <circle cx="52" cy="65" r="2" fill="#f59e0b"/>
+                </svg>`
+        },
+        {
+          id: 'andromeda',
+          name: 'Galáxia de Andrômeda (M31)',
+          category: 'galaxias',
+          categoryLabel: 'Galáxias',
+          shortDesc: 'A maior galáxia espiral do Grupo Local, em rota de fusão com a Via Láctea.',
+          fullDesc: 'Andrômeda é nossa vizinha galáctica gigante. Com cerca de um trilhão de estrelas, ela se aproxima da Via Láctea a 110 km/s e se fundirá conosco em aproximadamente 4,5 bilhões de anos.',
+          distance: '2,54 milhões de anos-luz',
+          scale: '220.000 anos-luz de diâmetro',
+          highlights: [
+            'Objeto mais distante visível a olho nu sob céus escuros.',
+            'Possui núcleo duplo e um buraco negro central de ~140 milhões de massas solares.',
+            'Cercada por dezenas de galáxias satélites, incluindo M32 e M110.'
+          ],
+          svg: `<svg viewBox="0 0 120 120" fill="none">
+                  <ellipse cx="60" cy="60" rx="48" ry="18" stroke="#38bdf8" stroke-width="2" opacity="0.7" transform="rotate(-28 60 60)"/>
+                  <ellipse cx="60" cy="60" rx="34" ry="12" stroke="#a855f7" stroke-width="2.5" opacity="0.85" transform="rotate(-28 60 60)"/>
+                  <circle cx="60" cy="60" r="10" fill="#ffffff" opacity="0.9"/>
+                  <circle cx="60" cy="60" r="16" fill="#f59e0b" opacity="0.25"/>
+                </svg>`
+        },
+        {
+          id: 'trappist-1e',
+          name: 'TRAPPIST-1e',
+          category: 'exoplanetas',
+          categoryLabel: 'Exoplanetas',
+          shortDesc: 'Exoplaneta rochoso na zona habitável de uma estrela anã ultrafria.',
+          fullDesc: 'Um dos sete planetas do tamanho da Terra no sistema TRAPPIST-1, o TRAPPIST-1e é considerado um dos melhores candidatos para abrigar água líquida em sua superfície.',
+          distance: '40,7 anos-luz',
+          scale: '0,92 raios terrestres',
+          highlights: [
+            'Completa uma órbita ao redor de sua estrela em apenas 6,1 dias terrestres.',
+            'Densidade compatível com um núcleo metálico denso semelhante ao da Terra.',
+            'Alvo prioritário de observações atmosféricas do Telescópio Espacial James Webb.'
+          ],
+          svg: `<svg viewBox="0 0 120 120" fill="none">
+                  <circle cx="60" cy="60" r="30" fill="#0b1021" stroke="#38bdf8" stroke-width="2.5"/>
+                  <path d="M35 55 Q60 40 85 55" stroke="#10b981" stroke-width="3" opacity="0.75"/>
+                  <path d="M38 70 Q60 80 82 68" stroke="#38bdf8" stroke-width="2.5" opacity="0.6"/>
+                  <circle cx="94" cy="30" r="6" fill="#f59e0b" opacity="0.85"/>
+                </svg>`
+        },
+        {
+          id: 'm87-star',
+          name: 'M87* (Powehi)',
+          category: 'buracos-negros',
+          categoryLabel: 'Buracos Negros',
+          shortDesc: 'O primeiro buraco negro da história a ter sua sombra fotografada.',
+          fullDesc: 'Localizado no centro da galáxia elíptica gigante Messier 87, este colosso impulsiona um jato relativístico de plasma que se estende por mais de 5.000 anos-luz.',
+          distance: '53,5 milhões de anos-luz',
+          scale: '6,5 bilhões de massas solares',
+          highlights: [
+            'Primeira imagem direta de um buraco negro divulgada em abril de 2019.',
+            'Seu horizonte de eventos é maior do que toda a órbita de Plutão.',
+            'Jato de matéria viaja a velocidades próximas à da luz.'
+          ],
+          svg: `<svg viewBox="0 0 120 120" fill="none">
+                  <line x1="25" y1="95" x2="95" y2="25" stroke="#38bdf8" stroke-width="3" opacity="0.65"/>
+                  <circle cx="60" cy="60" r="28" stroke="#f59e0b" stroke-width="6" opacity="0.8"/>
+                  <circle cx="60" cy="60" r="19" fill="#05070e"/>
+                </svg>`
+        },
+        {
+          id: 'pilares-criacao',
+          name: 'Pilares da Criação (M16)',
+          category: 'nebulosas',
+          categoryLabel: 'Nebulosas',
+          shortDesc: 'Colunas monumentais de gás interestelar e poeira na Nebulosa da Águia.',
+          fullDesc: 'Esculpidas pela radiação ultravioleta de estrelas recém-nascidas próximas, essas torres cósmicas abrigam glóbulos gasosos densos onde novas estrelas continuam se formando.',
+          distance: '6.500 anos-luz',
+          scale: '~5 anos-luz de altura',
+          highlights: [
+            'Imortalizados pelos telescópios Hubble (1995) e James Webb (2022).',
+            'Compostos majoritariamente por hidrogênio molecular frio e poeira.',
+            'Estão sendo lentamente erodidos por ventos estelares intensos.'
+          ],
+          svg: `<svg viewBox="0 0 120 120" fill="none">
+                  <rect x="30" y="38" width="16" height="54" rx="8" fill="#a855f7" opacity="0.65"/>
+                  <rect x="52" y="24" width="18" height="68" rx="9" fill="#38bdf8" opacity="0.7"/>
+                  <rect x="76" y="48" width="14" height="44" rx="7" fill="#f59e0b" opacity="0.6"/>
+                  <circle cx="61" cy="20" r="2.5" fill="#ffffff"/>
+                  <circle cx="38" cy="32" r="2" fill="#ffffff"/>
+                </svg>`
+        }
+      ];
+
+      const gridEl = document.getElementById('phenomena-grid');
+      const filterBtns = document.querySelectorAll('.filter-btn');
+
+      // Renderiza cards filtrados
+      function renderPhenomena(filter = 'todos') {
+        const filtered = filter === 'todos'
+          ? phenomenaData
+          : phenomenaData.filter(item => item.category === filter);
+
+        gridEl.innerHTML = filtered.map(item => `
+          <article class="phenomenon-card" data-id="${item.id}" tabindex="0" role="button" aria-label="Abrir ficha técnica de ${item.name}">
+            <div class="card-visual">
+              <span class="card-category">${item.categoryLabel}</span>
+              ${item.svg}
+            </div>
+            <div class="card-body">
+              <h3>${item.name}</h3>
+              <p>${item.shortDesc}</p>
+              <span class="card-cta">Ver ficha técnica &rarr;</span>
+            </div>
+          </article>
+        `).join('');
+
+        // Eventos de clique e teclado (acessibilidade) nos cards
+        gridEl.querySelectorAll('.phenomenon-card').forEach(card => {
+          const openCard = () => openModal(card.dataset.id);
+          card.addEventListener('click', openCard);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openCard();
+            }
+          });
+        });
+      }
+
+      filterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderPhenomena(btn.dataset.filter);
+        });
+      });
+
+      renderPhenomena('todos');
+
+      // Lógica do Modal
+      const modal = document.getElementById('phenomenon-modal');
+      const modalClose = document.getElementById('modal-close');
+
+      function openModal(id) {
+        const item = phenomenaData.find(p => p.id === id);
+        if (!item) return;
+
+        document.getElementById('modal-tag').textContent = item.categoryLabel;
+        document.getElementById('modal-title').textContent = item.name;
+        document.getElementById('modal-desc').textContent = item.fullDesc;
+        document.getElementById('modal-distance').textContent = item.distance;
+        document.getElementById('modal-scale').textContent = item.scale;
+        document.getElementById('modal-highlights').innerHTML = item.highlights
+          .map(h => `<li>${h}</li>`).join('');
+
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+        document.body.style.overflow = '';
+      }
+
+      modalClose.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+      });
+
+      /* ----------------------------------------------------------------------
+         4. COMPOSIÇÃO DO UNIVERSO (INTERAÇÃO DO GRÁFICO E PAINEL)
+         ---------------------------------------------------------------------- */
+      const compositionData = {
+        'energia-escura': {
+          percent: '68%',
+          label: 'Energia Escura',
+          badge: '68% do Cosmos',
+          color: 'var(--accent-violet)',
+          badgeBg: 'rgba(168, 85, 247, 0.15)',
+          desc: 'Uma forma misteriosa de energia intrínseca ao próprio tecido do espaço-tempo que exerce uma pressão negativa, impulsionando a expansão acelerada do universo desde há cerca de 5 bilhões de anos.',
+          fact: '<strong>Evidência observacional:</strong> Descoberta em 1998 através da medição do brilho de supernovas Tipo Ia distantes, que se mostraram mais tênues do que o previsto por modelos sem aceleração.'
+        },
+        'materia-escura': {
+          percent: '27%',
+          label: 'Matéria Escura',
+          badge: '27% do Cosmos',
+          color: 'var(--accent-cyan)',
+          badgeBg: 'rgba(56, 189, 248, 0.15)',
+          desc: 'Matéria invisível que não emite, absorve ou reflete luz eletromagnética, mas interage fortemente através da gravidade. Ela forma o "andaime" gravitacional que mantém as galáxias unidas.',
+          fact: '<strong>Evidência observacional:</strong> Curvas de rotação galáctica (estrelas nas bordas giram rápido demais para a massa visível) e lentes gravitacionais em aglomerados de galáxias.'
+        },
+        'materia-barionica': {
+          percent: '5%',
+          label: 'Matéria Comum',
+          badge: '5% do Cosmos',
+          color: 'var(--accent-gold)',
+          badgeBg: 'rgba(245, 158, 11, 0.15)',
+          desc: 'Toda a matéria bariônica conhecida — átomos de hidrogênio, hélio, carbono, ferro — que compõe estrelas, planetas, nebulosas, gases intergalácticos e todos os seres vivos.',
+          fact: '<strong>Curiosidade cósmica:</strong> Apenas cerca de 0,5% do universo está concentrado em estrelas brilhantes; os outros ~4,5% existem principalmente como gás quente e rarefeito no meio intergaláctico.'
+        }
+      };
+
+      const compButtons = document.querySelectorAll('.comp-bar-btn');
+      const donutPercent = document.getElementById('donut-percent');
+      const donutLabel = document.getElementById('donut-label');
+      const compBadge = document.getElementById('comp-badge');
+      const compTitle = document.getElementById('comp-title');
+      const compDesc = document.getElementById('comp-desc');
+      const compFact = document.getElementById('comp-fact');
+
+      compButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.comp;
+          const data = compositionData[key];
+          if (!data) return;
+
+          compButtons.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          donutPercent.textContent = data.percent;
+          donutPercent.style.color = data.color;
+          donutLabel.textContent = data.label;
+
+          compBadge.textContent = data.badge;
+          compBadge.style.color = data.color;
+          compBadge.style.background = data.badgeBg;
+
+          compTitle.textContent = data.label;
+          compDesc.textContent = data.desc;
+          compFact.innerHTML = data.fact;
+          compFact.style.borderLeftColor = data.color;
+        });
+      });
+
+      /* ----------------------------------------------------------------------
+         5. FORMULÁRIO DE NEWSLETTER COM FEEDBACK VISUAL EM JS
+         ---------------------------------------------------------------------- */
+      const newsletterForm = document.getElementById('newsletter-form');
+      const emailInput = document.getElementById('newsletter-email');
+      const formFeedback = document.getElementById('form-feedback');
+
+      newsletterForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = emailInput.value.trim();
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(email)) {
+          formFeedback.textContent = 'Por favor, insira um endereço de e-mail válido.';
+          formFeedback.className = 'form-feedback error';
+          emailInput.focus();
+          return;
+        }
+
+        formFeedback.textContent = `✦ Inscrição confirmada! Bem-vindo ao Boletim Cósmico, ${email}.`;
+        formFeedback.className = 'form-feedback success';
+        emailInput.value = '';
+      });
+
+    });
+  </script>
+</body>
+</html>

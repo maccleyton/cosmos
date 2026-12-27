@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COSMOS 3D — A Cronologia Jogável do Universo</title>
+  <meta name="description" content="Jogo 3D interativo em Babylon.js que conta a história do universo — do Big Bang ao Fim do Tempo." />
+  <script type="module" crossorigin src="./game/dist/assets/index-OxxjhnMH.js"></script>
+  <link rel="stylesheet" crossorigin href="./game/dist/assets/index-QuK-1hv5.css">
+</head>
+<body>
+  <!-- Palco 3D Babylon.js -->
+  <canvas id="cosmos-canvas"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+  <div id="screen-flash" class="screen-flash" aria-hidden="true"></div>
+
+  <!-- Tela de Abertura Cinematográfica -->
+  <section id="splash-screen" class="splash-screen">
+    <div class="splash-card">
+      <img src="./game/dist/cover.png" alt="Capa do livro Do Big Bang ao Fim do Universo" class="splash-cover" />
+      <div class="splash-content">
+        <span class="splash-eyebrow">Experiência Interativa 3D • Babylon.js</span>
+        <h1 class="splash-title">Do Big Bang ao Fim do Universo</h1>
+        <p class="splash-subtitle">
+          Percorra <strong>13,8 bilhões de anos</strong> em 8 Grandes Eras jogáveis em 3D. Quebre a simetria primordial, forje os primeiros átomos, acenda estrelas, esculpa o Sistema Solar, desperte a vida e contemple o destino do cosmos.
+        </p>
+        <div class="splash-features">
+          <span class="splash-pill">8 Eras Jogáveis em 3D</span>
+          <span class="splash-pill">Física &amp; Constantes Reais</span>
+          <span class="splash-pill">Áudio Espacial Procedural</span>
+          <span class="splash-pill">Fiel ao Livro</span>
+        </div>
+        <div class="splash-actions">
+          <button id="btn-start-game" class="btn-primary">✦ Iniciar Jornada Cósmica</button>
+          <a href="./history.html" class="btn-secondary">📖 Ler a História</a>
+          <a href="./index.html" class="btn-secondary">⌂ Portal Cosmos</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Camada HUD -->
+  <div class="hud-layer">
+    <!-- Barra Superior -->
+    <header class="hud-top">
+      <div class="hud-brand">
+        <div id="hud-era-roman" class="brand-orb">I</div>
+        <div class="brand-meta">
+          <h1>A CRONOLOGIA DO COSMOS</h1>
+          <span>Arraste para orbitar • Scroll para zoom • Clique para interagir</span>
+        </div>
+      </div>
+
+      <div class="hud-telemetry">
+        <div class="telemetry-item">
+          <span class="telemetry-label">Tempo Cósmico</span>
+          <span id="tel-time" class="telemetry-value">10⁻⁴³ s</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="telemetry-label">Escala</span>
+          <span id="tel-scale" class="telemetry-value">10⁻³⁵ m</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="telemetry-label">Estado / Temp.</span>
+          <span id="tel-temp" class="telemetry-value">10³² K</span>
+        </div>
+        <div class="telemetry-item">
+          <span class="telemetry-label">Harmonia</span>
+          <span id="tel-score" class="telemetry-value" style="color: var(--gold);">0 pts</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="btn-toggle-codex" class="icon-btn" title="Abrir Códice Científico (C)">✦ Códice</button>
+        <button id="btn-hint" class="icon-btn" title="Dica da Era (H)">💡 Dica</button>
+        <button id="btn-toggle-orbit" class="icon-btn active" title="Alternar rotação orbital">⟳ Órbita</button>
+        <button id="btn-toggle-audio" class="icon-btn active" title="Alternar áudio espacial">🔊 Som</button>
+        <a href="./history.html" class="icon-btn" title="Ir para a História Completa">📖 História</a>
+      </div>
+    </header>
+
+    <!-- Painéis Laterais -->
+    <main class="hud-middle">
+      <!-- Painel de Missão & Narrativa da Era -->
+      <aside id="mission-panel" class="mission-panel">
+        <div class="mission-header">
+          <div>
+            <div id="hud-era-badge" class="era-badge">ERA I DE VIII</div>
+            <h2 id="hud-era-title" class="era-title">O Big Bang e a Inflação</h2>
+            <p id="hud-era-subtitle" class="era-subtitle">Era de Planck e Grande Unificação</p>
+          </div>
+          <button id="btn-collapse-mission" class="collapse-btn" title="Recolher/Expandir">−</button>
+        </div>
+
+        <div class="mission-body">
+          <div class="objective-box">
+            <div id="objective-title" class="objective-title">Quebre a Simetria Primordial</div>
+            <p id="objective-status" class="objective-status">Carregando cena 3D...</p>
+            <div class="progress-track">
+              <div id="progress-fill" class="progress-fill"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="progress-count">0 / 5</span>
+              <span id="progress-pct">0%</span>
+            </div>
+
+            <!-- Barra de Estabilidade / Risco de Colapso -->
+            <div class="stability-wrap">
+              <div class="stability-header">
+                <span id="stability-label">Estabilidade Cósmica</span>
+                <span id="stability-pct">100%</span>
+              </div>
+              <div class="stability-track">
+                <div id="stability-fill" class="stability-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="echoes-box">
+            <p id="echo-ancient" class="echo-quote ancient"></p>
+            <p id="echo-science" class="echo-quote"></p>
+          </div>
+
+          <div class="equation-chip">
+            <span id="equation-text">G_μν + Λg_μν = (8πG/c⁴) T_μν</span>
+            <span id="equation-label" class="equation-sub">Equações de Campo de Einstein</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Códice Científico (Opcional / Toggle) -->
+      <aside id="codex-drawer" class="codex-drawer hidden">
+        <div class="codex-header">
+          <h3>✦ Códice do Cosmos</h3>
+          <button id="btn-close-codex" class="collapse-btn">✕</button>
+        </div>
+        <ul id="codex-facts" class="codex-list"></ul>
+        <div class="constants-grid">
+          <div class="telemetry-label" style="margin-bottom: 0.2rem;">Constantes Fundamentais</div>
+          <div id="constants-grid"></div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Dock da Linha do Tempo (8 Eras) -->
+    <nav id="timeline-dock" class="timeline-dock" aria-label="Linha do Tempo das 8 Eras"></nav>
+  </div>
+
+  <!-- Painel de Calibração e Ignição do Big Bang (Era I — Fase Vácuo Quântico) -->
+  <div id="bigbang-panel" class="bigbang-panel hidden">
+    <div class="bb-header">
+      <span class="bb-title">✦ IGNIÇÃO DO BIG BANG — DENSIDADE DE PLANCK</span>
+      <span id="bb-energy-val" class="bb-val">0%</span>
+    </div>
+    <div class="bb-gauge">
+      <div class="bb-critical-zone" title="Zona Crítica de Inflação (68% a 92%)"></div>
+      <div id="bb-gauge-fill" class="bb-gauge-fill"></div>
+    </div>
+    <div class="bb-legend">
+      <span>0% Vácuo Estéril</span>
+      <span style="color: var(--gold-soft);">68%–92% Zona Crítica</span>
+      <span style="color: #fb7185;">&gt;92% Big Crunch</span>
+    </div>
+    <div class="bb-actions">
+      <button id="btn-inject-energy" class="btn-secondary">⚡ Injetar Energia de Planck</button>
+      <button id="btn-detonate-bb" class="btn-primary">💥 DETONAR BIG BANG</button>
+    </div>
+  </div>
+
+  <!-- Painel Paramétrico do Meteoro da Terra (Era VII — Impacto de Chicxulub) -->
+  <div id="meteor-panel" class="meteor-panel hidden">
+    <div class="bb-header">
+      <span class="bb-title">☄ SIMULADOR DE IMPACTO — METEORO DA TERRA</span>
+      <span id="meteor-energy-val" class="bb-val">0 MMT</span>
+    </div>
+    <div id="meteor-zone-badge" class="meteor-zone-badge">Janela de Chicxulub (15–250M Megatons)</div>
+
+    <div class="meteor-grid">
+      <label class="meteor-field">
+        <span>Massa / Diâmetro: <strong id="val-diameter">10 km</strong></span>
+        <input type="range" id="input-diameter" min="1" max="25" step="1" value="10" />
+      </label>
+
+      <label class="meteor-field">
+        <span>Velocidade: <strong id="val-velocity">22 km/s</strong></span>
+        <input type="range" id="input-velocity" min="12" max="70" step="1" value="22" />
+      </label>
+
+      <label class="meteor-field">
+        <span>Ângulo de Impacto: <strong id="val-angle">60°</strong></span>
+        <input type="range" id="input-angle" min="15" max="90" step="5" value="60" />
+      </label>
+
+      <label class="meteor-field">
+        <span>Composição do Meteoro</span>
+        <select id="input-composition" class="meteor-select">
+          <option value="ice">Gelo / Cometa (900 kg/m³)</option>
+          <option value="rock" selected>Rocha Silicatada (3.000 kg/m³)</option>
+          <option value="iron">Ferro-Níquel (7.900 kg/m³)</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="bb-actions">
+      <button id="btn-launch-meteor" class="btn-primary">☄ LANÇAR METEORO CONTRA A TERRA</button>
+    </div>
+  </div>
+
+  <!-- Tooltip 3D de Hover -->
+  <div id="hover-pill" class="hover-pill"></div>
+
+  <!-- Toast de Mensagens -->
+  <div id="toast-banner" class="toast-banner"></div>
+
+  <!-- Modal de Conclusão de Era -->
+  <div id="era-modal" class="modal-overlay">
+    <div class="modal-card">
+      <span id="modal-kicker" class="modal-kicker">ERA CONCLUÍDA</span>
+      <h2 id="modal-title" class="modal-title">O Big Bang e a Inflação</h2>
+      <p id="modal-desc" class="modal-desc"></p>
+      <div class="modal-actions">
+        <button id="btn-next-era" class="btn-primary">Avançar para Próxima Era →</button>
+        <button id="btn-stay-era" class="btn-secondary">Contemplar Cena 3D</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Falha / Colapso Cósmico -->
+  <div id="fail-modal" class="modal-overlay">
+    <div class="modal-card fail-card">
+      <span id="fail-kicker" class="modal-kicker fail-kicker">⚠ COLAPSO CÓSMICO — UNIVERSO FALHOU</span>
+      <h2 id="fail-title" class="modal-title">Big Crunch Instantâneo</h2>
+      <p id="fail-desc" class="modal-desc"></p>
+      <p id="fail-attempts" class="fail-meta">Universo #1 colapsado</p>
+      <div class="modal-actions">
+        <button id="btn-retry-era" class="btn-danger">↻ Tentar Novamente esta Era</button>
+      </div>
+    </div>
+  </div>
+
+</body>
+</html>

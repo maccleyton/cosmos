@@ -1,0 +1,9 @@
+# Dependências locais (reinstaláveis com npm install em game/)
+game/node_modules/
+node_modules/
+
+# Sistema / IDE
+desktop.ini
+.DS_Store
+Thumbs.db
+*.log

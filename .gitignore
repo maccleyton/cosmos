@@ -2,8 +2,10 @@
 game/node_modules/
 node_modules/
 
-# Saída montada para deploy na raiz (gerada por node build-site.mjs)
+# Saída montada para deploy na Vercel
 /dist/
+vercel-out/
+game/vercel-out/
 
 # Sistema / IDE
 desktop.ini

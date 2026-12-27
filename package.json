@@ -1,0 +1,11 @@
+{
+  "name": "cosmos-web",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "COSMOS — Do Big Bang ao Fim do Universo (Portal 3D, Jogo 3D e Modo História Completo)",
+  "scripts": {
+    "build": "node build-site.mjs",
+    "start": "node game/serve.mjs"
+  }
+}

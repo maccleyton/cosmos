@@ -2,6 +2,9 @@
 game/node_modules/
 node_modules/
 
+# Saída montada para deploy na raiz (gerada por node build-site.mjs)
+/dist/
+
 # Sistema / IDE
 desktop.ini
 .DS_Store

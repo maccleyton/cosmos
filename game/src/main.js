@@ -347,7 +347,16 @@ class CosmosGameApp {
 
     this.dom.echoAncient.textContent = era.ancientEcho;
     this.dom.echoScience.textContent = era.scienceEcho;
-    this.dom.equationText.textContent = era.equation;
+    if (window.katex && typeof window.katex.render === 'function') {
+      window.katex.render(era.equation, this.dom.equationText, { throwOnError: false, displayMode: false });
+    } else {
+      this.dom.equationText.textContent = era.equation;
+      setTimeout(() => {
+        if (window.katex && typeof window.katex.render === 'function') {
+          window.katex.render(era.equation, this.dom.equationText, { throwOnError: false, displayMode: false });
+        }
+      }, 250);
+    }
     this.dom.equationLabel.textContent = era.equationLabel;
 
     // Atualiza fatos do Códice

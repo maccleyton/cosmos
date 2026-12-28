@@ -7,6 +7,11 @@ import {
   ParticleSystem
 } from '@babylonjs/core';
 import { createHazardMesh } from './hazardHelper.js';
+import {
+  createCelestialMaterial,
+  createCloudMaterial,
+  createAtmosphereShell
+} from '../core/ProceduralMaterials.js';
 
 /**
  * ERA VI — Origem da Vida na Terra (4,0 -> 3,5 bilhões de anos atrás)
@@ -35,27 +40,46 @@ export class Era6OriginOfLife {
   init() {
     this.engine.setCameraTargetRadius(18, Math.PI / 2.25);
 
-    this.earth = MeshBuilder.CreateSphere('primitiveEarth', { diameter: 3.8, segments: 32 }, this.scene);
-    this.earthMat = new StandardMaterial('primEarthMat', this.scene);
-    this.earthMat.emissiveColor = new Color3(0.08, 0.14, 0.28);
-    this.earthMat.diffuseColor = new Color3(0.14, 0.25, 0.45);
+    this.earth = MeshBuilder.CreateSphere('primitiveEarth', { diameter: 3.8, segments: 36 }, this.scene);
+    this.earthMat = createCelestialMaterial(this.scene, 'primEarthMat', 'earth', '#10b981');
     this.earth.material = this.earthMat;
     this.earth.parent = this.root;
     this.earth.isPickable = false;
 
-    this.atmo = MeshBuilder.CreateSphere('earthAtmo', { diameter: 4.25, segments: 24 }, this.scene);
-    this.atmoMat = new StandardMaterial('atmoMat', this.scene);
-    this.atmoMat.emissiveColor = new Color3(0.06, 0.65, 0.55);
-    this.atmoMat.alpha = 0.08;
-    this.atmoMat.disableLighting = true;
-    this.atmo.material = this.atmoMat;
-    this.atmo.parent = this.root;
-    this.atmo.isPickable = false;
+    this.clouds = MeshBuilder.CreateSphere('primClouds', { diameter: 3.9, segments: 32 }, this.scene);
+    this.clouds.material = createCloudMaterial(this.scene, 'primCloudMat', '#e2e8f0');
+    this.clouds.parent = this.earth;
+    this.clouds.isPickable = false;
+
+    this.atmo = createAtmosphereShell(this.scene, 'earthAtmo', 4.15, '#10b981', this.earth, 3.2, 0.75);
+    this.atmoMat = this.atmo.material;
 
     this.dnaRoot = MeshBuilder.CreateBox('dnaAnchor', { size: 0.01 }, this.scene);
     this.dnaRoot.isVisible = false;
     this.dnaRoot.parent = this.root;
-    this.dnaRoot.position.set(4.5, 0, 0);
+    this.dnaRoot.position.set(4.6, 0, 0);
+
+    // Esqueletos helicoidais contínuos da Dupla Hélice de DNA 3D
+    const strandA = [], strandB = [];
+    for (let s = 0; s <= 48; s++) {
+      const t = s / 48;
+      const y = (t - 0.5) * 7.4;
+      const ang = t * 11 * 0.58;
+      strandA.push(new Vector3(Math.cos(ang) * 1.05, y, Math.sin(ang) * 1.05));
+      strandB.push(new Vector3(-Math.cos(ang) * 1.05, y, -Math.sin(ang) * 1.05));
+    }
+    const tubeA = MeshBuilder.CreateTube('dnaStrandA', { path: strandA, radius: 0.055, tessellation: 10 }, this.scene);
+    const tubeB = MeshBuilder.CreateTube('dnaStrandB', { path: strandB, radius: 0.055, tessellation: 10 }, this.scene);
+    const stMatA = new StandardMaterial('dnaStMatA', this.scene);
+    const stMatB = new StandardMaterial('dnaStMatB', this.scene);
+    stMatA.emissiveColor = new Color3(0.08, 0.72, 0.52);
+    stMatB.emissiveColor = new Color3(0.22, 0.72, 0.96);
+    tubeA.material = stMatA;
+    tubeB.material = stMatB;
+    tubeA.parent = this.dnaRoot;
+    tubeB.parent = this.dnaRoot;
+    tubeA.isPickable = false;
+    tubeB.isPickable = false;
 
     for (let i = 0; i < 12; i++) {
       const y = (i - 5.5) * 0.65;
@@ -188,8 +212,7 @@ export class Era6OriginOfLife {
     }
 
     const progress = this.blocksDone / this.totalSteps;
-    this.earthMat.emissiveColor = new Color3(0.06, 0.22 + progress * 0.32, 0.35 + progress * 0.3);
-    this.atmoMat.alpha = 0.08 + progress * 0.24;
+    this.earthMat.emissiveColor = new Color3(0.02, 0.06 + progress * 0.14, 0.1 + progress * 0.14);
 
     if (this.blocksDone >= this.totalSteps) {
       this.ended = true;
@@ -220,7 +243,8 @@ export class Era6OriginOfLife {
       }
     }
 
-    this.earth.rotation.y += dt * 0.28;
+    this.earth.rotation.y += dt * 0.24;
+    if (this.clouds) this.clouds.rotation.y += dt * 0.08;
     this.dnaRoot.rotation.y += dt * 1.15;
 
     this.molecules.forEach((mol, idx) => {

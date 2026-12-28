@@ -5,10 +5,10 @@
 # COSMOS — Do Big Bang ao Fim do Universo
 ### *Uma Jornada Integrada pela Física, Química e Biologia*
 
-[![Babylon.js](https://img.shields.io/badge/3D%20Engine-Babylon.js%208-e8a838?style=flat-square)](https://www.babylonjs.com/)
-[![Anime.js](https://img.shields.io/badge/Animações-Anime.js%20v4-38bdf8?style=flat-square)](https://animejs.com/)
-[![MathJax](https://img.shields.io/badge/LaTeX-MathJax%20SVG-a855f7?style=flat-square)](https://www.mathjax.org/)
-[![Vite](https://img.shields.io/badge/Bundler-Vite%206-10b981?style=flat-square)](https://vitejs.dev/)
+[![Código-Fonte: MIT](https://img.shields.io/badge/C%C3%B3digo--Fonte-MIT%20License-10b981?style=flat-square)](./LICENSE)
+[![Obra Autoral: Direitos Reservados](https://img.shields.io/badge/Obra%20Autoral-Todos%20os%20Direitos%20Reservados-e8a838?style=flat-square)](./COPYRIGHT.md)
+[![Babylon.js](https://img.shields.io/badge/3D%20Engine-Babylon.js%208-38bdf8?style=flat-square)](https://www.babylonjs.com/)
+[![KaTeX](https://img.shields.io/badge/LaTeX-KaTeX-a855f7?style=flat-square)](https://katex.org/)
 
 </div>
 
@@ -16,13 +16,15 @@
 
 ## Visão Geral
 
-**COSMOS** é um ecossistema web interativo em 3D baseado na obra *Do Big Bang ao Fim do Universo — Volume I: A Cronologia do Cosmos* (Cleyton D. Macedo). O projeto une ciência rigorosa, narrativa filosófica e visualização 3D em tempo real em três experiências conectadas:
+**COSMOS — Do Big Bang ao Fim do Universo** é um projeto autoral independente que integra uma **obra literária e científica original** (*Do Big Bang ao Fim do Universo — Volume I: A Cronologia do Cosmos*, de Cleyton Duda Macedo) a uma **experiência interativa 3D na web**, desenvolvida integralmente de forma isolada e autônoma.
+
+O projeto reúne ciência rigorosa, narrativa filosófica e visualização tridimensional em tempo real em três módulos conectados:
 
 | Experiência | Arquivo | Descrição |
 | :--- | :--- | :--- |
-| **Portal Cósmico 3D** | `index.html` | Página inicial animada com **3 laboratórios 3D interativos** (Estruturas do Universo, Enciclopédia com 27 Corpos Celestes & Fenômenos, e Composição Cósmica com Gráfico Donut). |
+| **Portal Cósmico 3D** | `index.html` | Página inicial animada com **3 laboratórios 3D interativos** (Estruturas do Universo, Enciclopédia com 27 Corpos Celestes & Fenômenos com sombreamento procedural HDR, e Composição Cósmica com Gráfico Donut). |
 | **Jogo 3D — A Cronologia Jogável** | `timeline.html` | Jogo interativo em **Babylon.js** percorrendo **8 Grandes Eras** (do Vácuo Quântico ao Futuro Cósmico), com mecânicas únicas, **12 condições reais de falha**, **Simulador Paramétrico do Meteoro da Terra** e **4 Finais Dinâmicos**. |
-| **Modo História Completo** | `history.html` | Transcrição integral das **41.717 linhas (200.074 palavras em 67 seções)** do livro, com **fundo WebGL dinâmico**, áudio ambiente procedural e equações **LaTeX renderizadas em SVG via MathJax**. |
+| **Modo História Completo** | `history.html` | Transcrição integral das **41.717 linhas (200.074 palavras em 67 seções)** da obra literária, com **fundo WebGL dinâmico**, áudio ambiente procedural e equações **LaTeX renderizadas via KaTeX** em desktop e dispositivos móveis. |
 
 ---
 
@@ -42,7 +44,7 @@
 | **VIII — O Futuro Cósmico** | $10^{10} \to 10^{100+}\text{ anos}$ | Colete os **6 Fótons de Memória** orbitando o Buraco Negro Supermassivo antes da Evaporação de Hawking. | Singularidades de Entropia (`-30%`) → *Esquecimento Entrópico (Morte Térmica)*. |
 
 ### Os 4 Finais Dinâmicos (Consequência dos Parâmetros)
-O desfecho da **Era VIII** é calculado automaticamente pelo motor `CosmicDestiny.js` a partir do **Perfil Cósmico** acumulado ao longo da sua partida (Ignição de Planck, Estabilidade Média, Energia de Chicxulub e Universos Colapsados):
+O desfecho da **Era VIII** é calculado pelo motor `CosmicDestiny.js` a partir do **Perfil Cósmico** acumulado ao longo da partida (Ignição de Planck, Estabilidade Média, Energia de Chicxulub e Universos Colapsados):
 - **Big Bounce (Renascimento Cíclico):** Ignição de Planck na faixa mais densa (`68%–75%`).
 - **Big Freeze (Expansão Eterna):** Ignição de Planck elevada (`> 84%`).
 - **Big Rip (Grande Rasgo):** Alta entropia acumulada (estabilidade média `< 58%` ou `4+` colapsos).
@@ -52,9 +54,9 @@ O desfecho da **Era VIII** é calculado automaticamente pelo motor `CosmicDestin
 
 ## Enciclopédia 3D no Portal (`index.html`)
 
-- **Estruturas & Escalas do Universo (3D):** `13,8 bi` anos (Cone de Expansão), `93 bi al` (Horizonte Cósmico), `~2 tri` galáxias (Teia Cósmica).
-- **16 Categorias de Corpos Celestes em 3D:** Estrelas (todos os tipos espectrais), Nebulosas, Pilares da Criação, Galáxias, Constelações em profundidade 3D (Órion), Luas, Planetas (todos os tipos), Sistema Planetário, Cometas, Asteroides/Meteoros/Meteoritos, Cinturão de Asteroides, Disco Protoplanetário/Protoestelar, Estrela de Nêutrons (Pulsar, Magnetar, Pulsar de Milissegundos), Buraco Negro & Quasar, Halos Gravitacionais e Teia Cósmica.
-- **11 Fenômenos Cósmicos em 3D:** Supernova, Kilonova, Hipernova, Vento Solar, Ejeção de Massa Coronal (CME), Campos Magnéticos, Radiação, Raios Cósmicos, Blazares, Colisão de Corpos Celestes e Disco de Acreção.
+- **Estruturas & Escalas do Universo (3D):** `13,8 bi` anos (Cone de Expansão), `93 bi al` (Horizonte Cósmico), `~2 tri` galáxias (Teia Cósmica volumétrica).
+- **16 Categorias de Corpos Celestes em 3D:** Estrelas (todos os tipos espectrais com fotosfera convectiva e coroa Fresnel), Nebulosas, Pilares da Criação, Galáxias, Constelações em profundidade 3D (Órion), Luas, Planetas (todos os tipos, nuvens e anéis com Divisão de Cassini), Sistema Planetário, Cometas, Asteroides/Meteoros/Meteoritos, Cinturão de Asteroides, Disco Protoplanetário/Protoestelar, Estrela de Nêutrons (Pulsar, Magnetar, Pulsar de Milissegundos), Buraco Negro & Quasar, Halos Gravitacionais e Teia Cósmica.
+- **11 Fenômenos Cósmicos em 3D:** Supernova, Kilonova, Hipernova, Vento Solar, Ejeção de Massa Coronal (CME), Campos Magnéticos, Radiação, Raios Cósmicos, Blazares, Colisão de Corpos Celestes e Disco de Acreção Relativístico.
 - **Composição do Universo:** Gráfico Donut interativo (`68,3%` Energia Escura, `26,8%` Matéria Escura & Halos, `4,9%` Matéria Bariônica) sincronizado com palco 3D (incluindo Teia Cósmica e Antimatéria).
 
 ---
@@ -62,23 +64,18 @@ O desfecho da **Era VIII** é calculado automaticamente pelo motor `CosmicDestin
 ## Como Executar Localmente
 
 ### Pré-requisitos
-- **Node.js 18+** (testado com Node v24)
+- **Node.js 18+**
 
-### 1. Servir o projeto pronto imediatamente
-Os bundles de produção (`game/dist/`, `game/dist-portal/`, `book-chapters/` e `vendor/`) já estão incluídos no repositório. Basta rodar:
-
+### 1. Servir o projeto imediatamente
 ```bash
 node game/serve.mjs
 ```
-
-E acessar no navegador:
+Acesse no navegador:
 - **Portal 3D:** `http://127.0.0.1:4175/index.html`
 - **Jogo 3D:** `http://127.0.0.1:4175/timeline.html`
 - **Modo História Completo:** `http://127.0.0.1:4175/history.html`
 
 ### 2. Desenvolvimento e Recompilação
-Se quiser editar o código-fonte do jogo 3D, do portal 3D ou do livro:
-
 ```bash
 cd game
 npm install
@@ -102,29 +99,41 @@ node build-history.mjs
 
 ```text
 cosmos/
-├── index.html                      # Portal principal com 3 laboratórios 3D + animações Anime.js
+├── index.html                      # Portal principal com 3 laboratórios 3D + animações
 ├── timeline.html                   # Jogo 3D completo (sincronizado a partir de game/dist/)
-├── history.html                    # Leitor integral do livro com WebGL dinâmico + MathJax SVG
-├── 01. A Cronologia do Cosmos.md   # Manuscrito integral (41.717 linhas)
-├── 01. A Cronologia do Cosmos.png  # Capa oficial da obra
-├── book-chapters/                  # 67 seções JSON + manifest.json gerados do Markdown
-├── vendor/mathjax/                 # MathJax tex-svg.js local para renderização LaTeX
+├── history.html                    # Leitor integral da obra com WebGL dinâmico + KaTeX
+├── 01. A Cronologia do Cosmos.md   # Manuscrito literário autoral (Direitos Reservados)
+├── 01. A Cronologia do Cosmos.png  # Arte oficial de capa (Direitos Reservados)
+├── book-chapters/                  # 67 seções JSON derivadas do manuscrito (Direitos Reservados)
+├── vendor/katex/                   # KaTeX local para renderização matemática (Terceiros)
+├── LICENSE                         # Licença MIT aplicável ao código-fonte original
+├── COPYRIGHT.md                    # Aviso de direitos autorais reservados da obra literária e artes
+├── THIRD_PARTY_LICENSES.md         # Licenças de bibliotecas e recursos de terceiros
 └── game/
     ├── src/
-    │   ├── core/                   # CosmosEngine.js, AudioEngine.js, CosmicDestiny.js
+    │   ├── core/                   # CosmosEngine.js, ProceduralMaterials.js, AudioEngine.js, CosmicDestiny.js
     │   ├── eras/                   # Era1BigBang.js ... Era8CosmicFuture.js + hazardHelper.js
-    │   ├── data/                   # erasData.js (citações, equações e constantes do livro)
+    │   ├── data/                   # erasData.js
     │   ├── ui/                     # styles.css
     │   ├── main.js                 # Orquestrador do jogo 3D
-    │   └── portal3d.js             # Laboratórios 3D do Portal (27 modelos + estruturas + composição)
-    ├── vendor/anime/               # Anime.js v4 ESM local
-    ├── build-history.mjs           # Transcritor Markdown -> JSON chapters com delimitadores LaTeX
+    │   └── portal3d.js             # Laboratórios 3D do Portal
+    ├── vendor/                     # Anime.js v4 e avisos de licença de terceiros
+    ├── build-history.mjs           # Transcritor Markdown -> JSON chapters
     ├── sync-timeline.mjs           # Sincronizador automático de build -> timeline.html
-    └── serve.mjs                   # Servidor HTTP local zero-dependências
+    └── serve.mjs                   # Servidor HTTP local
 ```
 
 ---
 
-## Licença
+## Licenciamento e Direitos Autorais
 
-Consulte o arquivo [LICENSE](./LICENSE) para detalhes de licenciamento.
+Este repositório contém **patrimônios intelectuais distintos** e **não está integralmente sob uma única licença**. O licenciamento divide-se da seguinte forma:
+
+1. **Código-Fonte Original — [Licença MIT](./LICENSE)**  
+   O código-fonte original desenvolvido para a mecânica interativa, motores 3D procedurais, scripts de automação e estrutura de software do COSMOS é disponibilizado sob a **[Licença MIT](./LICENSE)** (*Copyright (c) 2026 Cleyton Duda Macedo*), permitindo uso pessoal e comercial, modificação, distribuição e criação de softwares derivados, observadas as condições da licença.
+
+2. **Obra Literária, Textos e Conteúdos Autorais — [Todos os Direitos Reservados](./COPYRIGHT.md)**  
+   A obra literária e científica *Do Big Bang ao Fim do Universo — Volume I: A Cronologia do Cosmos* (`01. A Cronologia do Cosmos.md`), os capítulos estruturados em `book-chapters/`, os textos narrativos e editoriais autorais, bem como a ilustração de capa (`01. A Cronologia do Cosmos.png` / `cover.png`) e demais elementos visuais autorais pertencem a **Cleyton Duda Macedo** com **todos os direitos reservados**, conforme estabelecido em **[COPYRIGHT.md](./COPYRIGHT.md)**. A Licença MIT do código-fonte **não autoriza** a reprodução, adaptação ou redistribuição da obra literária ou de suas artes sem permissão prévia do titular.
+
+3. **Bibliotecas e Recursos de Terceiros — [THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)**  
+   Componentes de terceiros utilizados ou distribuídos no projeto (como **Babylon.js** sob Apache-2.0, **Anime.js** sob MIT e **KaTeX** sob MIT / fontes sob SIL OFL 1.1) permanecem regidos por suas respectivas licenças originais, detalhadas em **[THIRD_PARTY_LICENSES.md](./THIRD_PARTY_LICENSES.md)**.

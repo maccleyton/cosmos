@@ -9,13 +9,21 @@ import {
   DirectionalLight,
   PointLight,
   GlowLayer,
+  DefaultRenderingPipeline,
+  ImageProcessingConfiguration,
   MeshBuilder,
   StandardMaterial,
   ParticleSystem,
   DynamicTexture,
   TransformNode
 } from '@babylonjs/core';
-import { createCelestialMaterial } from './core/ProceduralMaterials.js';
+import {
+  createCelestialMaterial,
+  createAtmosphereShell,
+  createRadialDiskMesh,
+  buildLivingStar,
+  buildLivingEarth
+} from './core/ProceduralMaterials.js';
 
 function makeGlowTex(scene, name) {
   const tex = new DynamicTexture(name, 128, scene, false);
@@ -60,7 +68,23 @@ class MiniStage3D {
     this.light.diffuse = new Color3(0.45, 0.75, 1.0);
 
     this.glow = new GlowLayer('glow', this.scene, { mainTextureFixedSize: 256, blurKernelSize: 42 });
-    this.glow.intensity = 0.65;
+    this.glow.intensity = 0.58;
+
+    try {
+      this.pipeline = new DefaultRenderingPipeline('stageHDR', true, this.scene, [this.camera]);
+      this.pipeline.fxaaEnabled = true;
+      this.pipeline.bloomEnabled = true;
+      this.pipeline.bloomThreshold = 0.64;
+      this.pipeline.bloomWeight = 0.42;
+      this.pipeline.bloomKernel = 48;
+      this.pipeline.imageProcessingEnabled = true;
+      this.pipeline.imageProcessing.toneMappingEnabled = true;
+      this.pipeline.imageProcessing.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+      this.pipeline.imageProcessing.contrast = 1.15;
+      this.pipeline.imageProcessing.exposure = 1.06;
+    } catch {
+      // Fallback gracioso em GPUs mobile antigas
+    }
 
     this.tex = makeGlowTex(this.scene, 'ptex');
 
@@ -226,33 +250,53 @@ export function mountStructuresStage(canvas) {
         eq.rotation.y += dt * 0.18;
       };
     } else {
-      stage.camera.radius = 15;
+      // Teia Cósmica Realista 3D: aglomerados galácticos com halos Fresnel + filamentos curvos orgânicos + gás intergaláctico
+      stage.camera.radius = 15.5;
       const nodes = [];
-      for (let i = 0; i < 24; i++) {
-        const theta = (i / 24) * Math.PI * 2 * 2.3;
-        const phi = Math.acos(1 - 2 * ((i + 0.5) / 24));
-        const rad = 2.4 + (i % 4) * 1.15;
+      for (let i = 0; i < 22; i++) {
+        const theta = (i / 22) * Math.PI * 2 * 2.4;
+        const phi = Math.acos(1 - 2 * ((i + 0.5) / 22));
+        const rad = 2.2 + (i % 4) * 1.15;
         const pos = new Vector3(
           rad * Math.sin(phi) * Math.cos(theta),
           rad * Math.cos(phi),
           rad * Math.sin(phi) * Math.sin(theta)
         );
-        const s = MeshBuilder.CreateSphere(`gal_n_${i}`, { diameter: 0.36 + (i % 3) * 0.14, segments: 12 }, scene);
-        s.material = stage.mat(`gnm_${i}`, i % 2 === 0 ? '#f5b942' : '#38bdf8');
-        s.position = pos;
-        s.parent = root;
+        const colHex = i % 3 === 0 ? '#fde68a' : i % 2 === 0 ? '#f5b942' : '#7dd3fc';
+        const d = 0.24 + (i % 3) * 0.1;
+        const core = MeshBuilder.CreateSphere(`gal_n_${i}`, { diameter: d, segments: 16 }, scene);
+        core.material = stage.celestial(`gnm_${i}`, 'star', colHex);
+        core.position = pos;
+        core.parent = root;
+        createAtmosphereShell(scene, `gal_halo_${i}`, d * 2.6, colHex, core, 2.2, 0.9);
         nodes.push(pos);
       }
       for (let i = 0; i < nodes.length; i++) {
         for (let j = i + 1; j < nodes.length; j++) {
-          if (Vector3.Distance(nodes[i], nodes[j]) < 4.2) {
-            const tube = MeshBuilder.CreateTube(`fil_${i}_${j}`, { path: [nodes[i], nodes[j]], radius: 0.025, tessellation: 6 }, scene);
-            tube.material = stage.mat(`fm_${i}_${j}`, '#a855f7', 0.42);
-            tube.parent = root;
+          const dist = Vector3.Distance(nodes[i], nodes[j]);
+          if (dist < 4.3) {
+            const mid = Vector3.Center(nodes[i], nodes[j]).scale(0.84);
+            const curve = [];
+            for (let s = 0; s <= 12; s++) {
+              const t = s / 12;
+              const it = 1 - t;
+              curve.push(
+                nodes[i].scale(it * it)
+                  .add(mid.scale(2 * it * t))
+                  .add(nodes[j].scale(t * t))
+              );
+            }
+            const coreFil = MeshBuilder.CreateTube(`fil_${i}_${j}`, { path: curve, radius: 0.018, tessellation: 6 }, scene);
+            coreFil.material = stage.mat(`fm_${i}_${j}`, '#c084fc', 0.55);
+            coreFil.parent = root;
+            const gasSheath = MeshBuilder.CreateTube(`filg_${i}_${j}`, { path: curve, radius: 0.065, tessellation: 6 }, scene);
+            gasSheath.material = stage.mat(`fgm_${i}_${j}`, '#6366f1', 0.12);
+            gasSheath.parent = root;
           }
         }
       }
-      stage.updater = (dt) => { root.rotation.y += dt * 0.18; };
+      stage.ps('webDust', 480, new Color4(0.68, 0.42, 0.98, 0.45), new Color4(0.35, 0.78, 1.0, 0.4), 95, 5.2, 0.25);
+      stage.updater = (dt) => { root.rotation.y += dt * 0.16; };
     }
   }
 
@@ -273,22 +317,34 @@ export function mountPhenomenaStage(canvas) {
       const a = i * 1.95;
       const r = 2.0 + (i % 4) * 1.3;
       const p = new Vector3(Math.cos(a) * r, ((i % 5) - 2) * 1.35, Math.sin(a) * r);
-      const node = MeshBuilder.CreateSphere(`cw_${i}`, { diameter: 0.38, segments: 12 }, scene);
-      node.material = stage.mat(`cwm_${i}`, i % 3 === 0 ? '#f5b942' : '#38bdf8');
+      const colHex = i % 3 === 0 ? '#fde68a' : '#38bdf8';
+      const node = MeshBuilder.CreateSphere(`cw_${i}`, { diameter: 0.28, segments: 14 }, scene);
+      node.material = stage.celestial(`cwm_${i}`, 'star', colHex);
       node.position = p;
       node.parent = root;
+      createAtmosphereShell(scene, `cwh_${i}`, 0.72, colHex, node, 2.2, 0.85);
       pts.push(p);
     }
     for (let i = 0; i < pts.length; i++) {
       for (let j = i + 1; j < pts.length; j++) {
         if (Vector3.Distance(pts[i], pts[j]) < 4.4) {
-          const t = MeshBuilder.CreateTube(`cf_${i}_${j}`, { path: [pts[i], pts[j]], radius: 0.028, tessellation: 6 }, scene);
-          t.material = stage.mat(`cfm_${i}_${j}`, '#a855f7', 0.48);
+          const mid = Vector3.Center(pts[i], pts[j]).scale(0.84);
+          const curve = [];
+          for (let s = 0; s <= 10; s++) {
+            const t = s / 10, it = 1 - t;
+            curve.push(pts[i].scale(it * it).add(mid.scale(2 * it * t)).add(pts[j].scale(t * t)));
+          }
+          const t = MeshBuilder.CreateTube(`cf_${i}_${j}`, { path: curve, radius: 0.02, tessellation: 6 }, scene);
+          t.material = stage.mat(`cfm_${i}_${j}`, '#c084fc', 0.55);
           t.parent = root;
+          const g = MeshBuilder.CreateTube(`cfg_${i}_${j}`, { path: curve, radius: 0.07, tessellation: 6 }, scene);
+          g.material = stage.mat(`cfgm_${i}_${j}`, '#6366f1', 0.13);
+          g.parent = root;
         }
       }
     }
-    stage.updater = (dt) => { root.rotation.y += dt * 0.22; };
+    stage.ps('cwDust', 450, new Color4(0.68, 0.42, 0.98, 0.45), new Color4(0.35, 0.78, 1.0, 0.4), 90, 5.0, 0.25);
+    stage.updater = (dt) => { root.rotation.y += dt * 0.2; };
   }
 
   function show(id) {
@@ -309,15 +365,13 @@ export function mountPhenomenaStage(canvas) {
           { x: 4.4, d: 0.52, col: '#f8fafc' }, // Anã Branca
           { x: 5.7, d: 0.72, col: '#7c2d12' }  // Anã Marrom
         ];
-        const meshes = specs.map((s, i) => {
-          const m = MeshBuilder.CreateSphere(`st_${i}`, { diameter: s.d, segments: 28 }, scene);
-          m.material = stage.celestial(`stm_${i}`, 'star', s.col);
-          m.position.x = s.x;
-          m.parent = root;
-          return m;
+        const stars = specs.map((s, i) => {
+          const st = buildLivingStar(scene, `st_${i}`, s.d, s.col, root);
+          st.mesh.position.x = s.x;
+          return st;
         });
         stage.updater = (dt, el) => {
-          meshes.forEach((m, i) => { m.scaling.setAll(1 + Math.sin(el * 3.5 + i) * 0.04); });
+          stars.forEach((st) => st.animate(dt, el));
         };
         break;
       }
@@ -414,17 +468,15 @@ export function mountPhenomenaStage(canvas) {
       }
 
       case 'luas': {
-        const host = MeshBuilder.CreateSphere('hostP', { diameter: 3.4, segments: 32 }, scene);
-        host.material = stage.celestial('hpm', 'earth', '#2563eb');
-        host.parent = root;
-        const orb = stage.ring('moonOrb', 4.6, '#94a3b8', 0.03, 0.45);
-        const moon = MeshBuilder.CreateSphere('moon', { diameter: 1.35, segments: 24 }, scene);
+        const earthObj = buildLivingEarth(scene, 'hostP', 3.4, root, '#38bdf8');
+        stage.ring('moonOrb', 4.7, '#94a3b8', 0.025, 0.42);
+        const moon = MeshBuilder.CreateSphere('moon', { diameter: 1.25, segments: 28 }, scene);
         moon.material = stage.celestial('mm', 'rock', '#cbd5e1');
         moon.parent = root;
         stage.updater = (dt, el) => {
-          host.rotation.y += dt * 0.4;
-          moon.position.set(Math.cos(el * 1.1) * 4.6, 0.3 * Math.sin(el), Math.sin(el * 1.1) * 4.6);
-          moon.rotation.y += dt * 0.8;
+          earthObj.animate(dt);
+          moon.position.set(Math.cos(el * 1.05) * 4.7, 0.3 * Math.sin(el), Math.sin(el * 1.05) * 4.7);
+          moon.rotation.y += dt * 0.7;
         };
         break;
       }
@@ -445,9 +497,8 @@ export function mountPhenomenaStage(canvas) {
           m.position.x = p.x;
           m.parent = root;
           if (p.rings) {
-            const r = stage.ring('satR', p.d * 1.05, '#fde68a', 0.22, 0.75, m);
-            r.scaling.y = 0.14;
-            r.rotation.x = 0.35;
+            const r = createRadialDiskMesh(scene, 'satR', p.d * 2.55, 'saturn', '#fde68a', m);
+            r.rotation.x = 0.36;
           }
           return m;
         });
@@ -457,26 +508,26 @@ export function mountPhenomenaStage(canvas) {
 
       case 'sistema-planetario': {
         stage.camera.radius = 18;
-        const sun = MeshBuilder.CreateSphere('ssSun', { diameter: 2.2, segments: 24 }, scene);
-        sun.material = stage.mat('ssSm', '#f5b942');
-        sun.parent = root;
+        const sunObj = buildLivingStar(scene, 'ssSun', 2.2, '#f5b942', root);
         const orbs = [
-          { r: 2.8, d: 0.45, col: '#eab308', sp: 1.3 },
-          { r: 4.1, d: 0.62, col: '#38bdf8', sp: 0.95, hab: true },
-          { r: 5.5, d: 0.5, col: '#f97316', sp: 0.72 },
-          { r: 7.4, d: 1.1, col: '#d97706', sp: 0.45 }
+          { r: 2.8, d: 0.48, col: '#eab308', kind: 'gas', sp: 1.3 },
+          { r: 4.1, d: 0.68, col: '#38bdf8', kind: 'earth', sp: 0.95, hab: true },
+          { r: 5.5, d: 0.54, col: '#e06c38', kind: 'rock', sp: 0.72 },
+          { r: 7.4, d: 1.15, col: '#d97706', kind: 'gas', sp: 0.45 }
         ];
         const ms = orbs.map((o, i) => {
-          stage.ring(`so_${i}`, o.r, o.hab ? '#10b981' : '#f5b942', o.hab ? 0.05 : 0.025, o.hab ? 0.65 : 0.32);
-          const p = MeshBuilder.CreateSphere(`sp_${i}`, { diameter: o.d, segments: 16 }, scene);
-          p.material = stage.mat(`spm_${i}`, o.col);
+          stage.ring(`so_${i}`, o.r, o.hab ? '#10b981' : '#f5b942', o.hab ? 0.045 : 0.022, o.hab ? 0.62 : 0.3);
+          const p = MeshBuilder.CreateSphere(`sp_${i}`, { diameter: o.d, segments: 22 }, scene);
+          p.material = stage.celestial(`spm_${i}`, o.kind, o.col);
           p.parent = root;
           return { p, o, a: i * 1.5 };
         });
         stage.updater = (dt, el) => {
+          sunObj.animate(dt, el);
           ms.forEach(({ p, o, a }) => {
             const ang = a + el * o.sp;
             p.position.set(Math.cos(ang) * o.r, 0, Math.sin(ang) * o.r);
+            p.rotation.y += dt * 1.2;
           });
         };
         break;
@@ -568,23 +619,23 @@ export function mountPhenomenaStage(canvas) {
       }
 
       case 'buraco-negro-quasar': {
-        const bh = MeshBuilder.CreateSphere('bhQ', { diameter: 2.9, segments: 32 }, scene);
+        const bh = MeshBuilder.CreateSphere('bhQ', { diameter: 2.9, segments: 36 }, scene);
         const bhM = new StandardMaterial('bhQM', scene);
         bhM.diffuseColor = Color3.Black();
         bhM.emissiveColor = Color3.Black();
+        bhM.specularColor = Color3.Black();
         bh.material = bhM;
         bh.parent = root;
-        const photon = stage.ring('phQ', 1.65, '#fef08a', 0.12, 0.95);
-        photon.rotation.x = Math.PI / 2;
-        const d1 = stage.ring('dq1', 2.8, '#f59e0b', 0.35, 0.78);
-        d1.scaling.y = 0.14;
-        const d2 = stage.ring('dq2', 4.5, '#ea580c', 0.45, 0.46);
-        d2.scaling.y = 0.1;
-        const jet = MeshBuilder.CreateCylinder('qJet', { height: 14, diameterTop: 1.0, diameterBottom: 0.12, tessellation: 16 }, scene);
-        jet.material = stage.mat('qjm', '#38bdf8', 0.52);
-        jet.rotation.z = 0.28;
+        createAtmosphereShell(scene, 'bhLens', 3.12, '#fef08a', bh, 4.0, 1.35);
+        const photon = stage.ring('phQ', 1.65, '#fef08a', 0.08, 0.92);
+        photon.rotation.x = Math.PI / 2.15;
+        const disk = createRadialDiskMesh(scene, 'bhSpiralDisk', 11.2, 'accretion', '#f59e0b', root);
+        disk.rotation.x = 0.08;
+        const jet = MeshBuilder.CreateCylinder('qJet', { height: 14, diameterTop: 0.95, diameterBottom: 0.12, tessellation: 18 }, scene);
+        jet.material = stage.mat('qjm', '#38bdf8', 0.5);
+        jet.rotation.z = 0.25;
         jet.parent = root;
-        stage.updater = (dt) => { d1.rotation.y += dt * 1.4; d2.rotation.y -= dt * 0.6; };
+        stage.updater = (dt) => { disk.rotation.y += dt * 1.25; photon.rotation.z += dt * 0.6; };
         break;
       }
 
@@ -800,19 +851,14 @@ export function mountPhenomenaStage(canvas) {
 
       case 'disco-acrecao':
       default: {
-        const core = MeshBuilder.CreateSphere('accC', { diameter: 1.8, segments: 24 }, scene);
-        core.material = stage.mat('accm', '#ffffff');
+        const core = MeshBuilder.CreateSphere('accC', { diameter: 1.75, segments: 28 }, scene);
+        core.material = stage.celestial('accm', 'star', '#e0f2fe');
         core.parent = root;
-        const r1 = stage.ring('acc1', 2.4, '#e0f2fe', 0.32, 0.9);
-        r1.scaling.y = 0.14;
-        const r2 = stage.ring('acc2', 3.7, '#f5b942', 0.42, 0.75);
-        r2.scaling.y = 0.12;
-        const r3 = stage.ring('acc3', 5.2, '#ea580c', 0.52, 0.5);
-        r3.scaling.y = 0.1;
+        const spiral = createRadialDiskMesh(scene, 'accSpiral', 11.5, 'accretion', '#f59e0b', root);
+        spiral.rotation.x = 0.1;
         stage.updater = (dt) => {
-          r1.rotation.y += dt * 2.2;
-          r2.rotation.y += dt * 1.2;
-          r3.rotation.y += dt * 0.6;
+          spiral.rotation.y += dt * 1.6;
+          core.rotation.y += dt * 0.8;
         };
         break;
       }
@@ -890,22 +936,34 @@ export function mountCompositionStage(canvas) {
         const a = i * 1.9;
         const r = 2.0 + (i % 4) * 1.25;
         const p = new Vector3(Math.cos(a) * r, ((i % 5) - 2) * 1.4, Math.sin(a) * r);
-        const node = MeshBuilder.CreateSphere(`tw_${i}`, { diameter: 0.42, segments: 12 }, scene);
-        node.material = stage.mat(`twm_${i}`, i % 3 === 0 ? '#f5b942' : '#38bdf8');
+        const colHex = i % 3 === 0 ? '#fde68a' : '#38bdf8';
+        const node = MeshBuilder.CreateSphere(`tw_${i}`, { diameter: 0.28, segments: 14 }, scene);
+        node.material = stage.celestial(`twm_${i}`, 'star', colHex);
         node.position = p;
         node.parent = root;
+        createAtmosphereShell(scene, `twh_${i}`, 0.74, colHex, node, 2.2, 0.85);
         pts.push(p);
       }
       for (let i = 0; i < pts.length; i++) {
         for (let j = i + 1; j < pts.length; j++) {
           if (Vector3.Distance(pts[i], pts[j]) < 4.5) {
-            const t = MeshBuilder.CreateTube(`tf_${i}_${j}`, { path: [pts[i], pts[j]], radius: 0.03, tessellation: 6 }, scene);
-            t.material = stage.mat(`tfm_${i}_${j}`, '#a855f7', 0.5);
+            const mid = Vector3.Center(pts[i], pts[j]).scale(0.84);
+            const curve = [];
+            for (let s = 0; s <= 10; s++) {
+              const t = s / 10, it = 1 - t;
+              curve.push(pts[i].scale(it * it).add(mid.scale(2 * it * t)).add(pts[j].scale(t * t)));
+            }
+            const t = MeshBuilder.CreateTube(`tf_${i}_${j}`, { path: curve, radius: 0.02, tessellation: 6 }, scene);
+            t.material = stage.mat(`tfm_${i}_${j}`, '#c084fc', 0.55);
             t.parent = root;
+            const g = MeshBuilder.CreateTube(`tfg_${i}_${j}`, { path: curve, radius: 0.07, tessellation: 6 }, scene);
+            g.material = stage.mat(`tfgm_${i}_${j}`, '#6366f1', 0.13);
+            g.parent = root;
           }
         }
       }
-      stage.updater = (dt) => { root.rotation.y += dt * 0.25; };
+      stage.ps('twDust', 420, new Color4(0.68, 0.42, 0.98, 0.45), new Color4(0.35, 0.78, 1.0, 0.4), 85, 5.0, 0.25);
+      stage.updater = (dt) => { root.rotation.y += dt * 0.2; };
     } else {
       const matter = MeshBuilder.CreateSphere('mat_p', { diameter: 1.2, segments: 20 }, scene);
       matter.material = stage.mat('mat_pm', '#f5b942');

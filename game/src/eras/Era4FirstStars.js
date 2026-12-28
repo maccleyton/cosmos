@@ -7,6 +7,7 @@ import {
   ParticleSystem
 } from '@babylonjs/core';
 import { createHazardMesh } from './hazardHelper.js';
+import { createCelestialMaterial, createAtmosphereShell } from '../core/ProceduralMaterials.js';
 
 /**
  * ERA IV — Primeiras Estrelas e Supernovas (100 Ma -> 1 bi de anos)
@@ -36,12 +37,11 @@ export class Era4FirstStars {
   init() {
     this.engine.setCameraTargetRadius(20, Math.PI / 2.3);
 
-    this.giantStar = MeshBuilder.CreateSphere('pop3_giant', { diameter: 2.8, segments: 32 }, this.scene);
-    const gMat = new StandardMaterial('giantMat', this.scene);
-    gMat.emissiveColor = new Color3(0.32, 0.2, 0.58);
-    gMat.diffuseColor = new Color3(0.45, 0.35, 0.8);
-    this.giantStar.material = gMat;
+    this.giantStar = MeshBuilder.CreateSphere('pop3_giant', { diameter: 2.9, segments: 36 }, this.scene);
+    this.giantMat = createCelestialMaterial(this.scene, 'pop3GiantMat', 'star', '#6366f1');
+    this.giantStar.material = this.giantMat;
     this.giantStar.parent = this.root;
+    this.giantCorona = createAtmosphereShell(this.scene, 'pop3Corona', 3.45, '#818cf8', this.giantStar, 2.2, 0.85);
     this.giantStar.metadata = {
       interactive: true,
       type: 'supergiant',
@@ -127,9 +127,9 @@ export class Era4FirstStars {
       this.engine.spawnBurst(mesh.position, meta.spec.color, 70, 5.5);
       this.hooks.onInteract(this.ignitedStars - 1, this.totalSteps);
 
-      mesh.scaling.setAll(0.62);
-      mesh.material.alpha = 1.0;
-      mesh.material.emissiveColor = Color3.FromHexString(meta.spec.color).scale(1.3);
+      mesh.scaling.setAll(0.68);
+      mesh.material.dispose();
+      mesh.material = createCelestialMaterial(this.scene, `ignitedStar_${meta.index}`, 'star', meta.spec.color);
 
       if (this.ignitedStars === 4) {
         this.giantStar.material.emissiveColor = new Color3(0.55, 0.85, 1.0);
@@ -198,9 +198,12 @@ export class Era4FirstStars {
     });
 
     if (!this.supernovaTriggered) {
+      if (this.giantMat && this.giantMat.diffuseTexture) {
+        this.giantMat.diffuseTexture.uOffset += dt * 0.03;
+      }
       const pulse = this.ignitedStars === 4
-        ? 1.15 + Math.sin(elapsed * 9) * 0.14
-        : 1.0 + Math.sin(elapsed * 2.5) * 0.05;
+        ? 1.15 + Math.sin(elapsed * 9) * 0.12
+        : 1.0 + Math.sin(elapsed * 2.5) * 0.04;
       this.giantStar.scaling.setAll(pulse);
     } else {
       this.shockwaveScale = Math.min(7.5, this.shockwaveScale + dt * 4.2);

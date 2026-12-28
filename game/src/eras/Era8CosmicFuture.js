@@ -7,6 +7,7 @@ import {
   ParticleSystem
 } from '@babylonjs/core';
 import { createHazardMesh } from './hazardHelper.js';
+import { createAtmosphereShell, createRadialDiskMesh } from '../core/ProceduralMaterials.js';
 
 /**
  * ERA VIII — O Futuro Cósmico (10^10 -> 10^100+ anos)
@@ -34,7 +35,7 @@ export class Era8CosmicFuture {
   init() {
     this.engine.setCameraTargetRadius(21, Math.PI / 2.45);
 
-    this.eventHorizon = MeshBuilder.CreateSphere('eventHorizon', { diameter: 3.6, segments: 36 }, this.scene);
+    this.eventHorizon = MeshBuilder.CreateSphere('eventHorizon', { diameter: 3.6, segments: 42 }, this.scene);
     const bhMat = new StandardMaterial('bhMat', this.scene);
     bhMat.diffuseColor = Color3.Black();
     bhMat.emissiveColor = Color3.Black();
@@ -43,14 +44,16 @@ export class Era8CosmicFuture {
     this.eventHorizon.parent = this.root;
     this.eventHorizon.isPickable = false;
 
-    this.photonRing = this.engine.createOrbitRing('photonRing', 2.05, '#fef08a', this.root, 0.12, 0.92);
-    this.photonRing.rotation.x = Math.PI / 2;
+    // Halo de Lente Gravitacional (Fresnel dourado intenso na borda da sombra!)
+    this.lensShell = createAtmosphereShell(this.scene, 'bhLensShell', 3.85, '#fef08a', this.eventHorizon, 4.2, 1.35);
 
-    this.accretionInner = this.engine.createOrbitRing('accretionInner', 3.4, '#f59e0b', this.root, 0.32, 0.72);
-    this.accretionInner.scaling.y = 0.18;
+    this.photonRing = this.engine.createOrbitRing('photonRing', 2.08, '#fef08a', this.root, 0.09, 0.92);
+    this.photonRing.rotation.x = Math.PI / 2.15;
 
-    this.accretionOuter = this.engine.createOrbitRing('accretionOuter', 5.4, '#818cf8', this.root, 0.45, 0.45);
-    this.accretionOuter.scaling.y = 0.12;
+    // Disco de Acreção Espiral Relativístico 512px
+    this.accretionInner = createRadialDiskMesh(this.scene, 'accretionSpiral', 12.8, 'accretion', '#f59e0b', this.root);
+    this.accretionInner.rotation.x = 0.08;
+    this.accretionOuter = this.engine.createOrbitRing('accretionOuter', 6.2, '#818cf8', this.root, 0.06, 0.32);
 
     const ps = new ParticleSystem('hawkingDisk', 900, this.scene);
     ps.particleTexture = this.engine.particleTex;

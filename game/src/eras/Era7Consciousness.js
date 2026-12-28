@@ -6,6 +6,7 @@ import {
   Vector3,
   ParticleSystem
 } from '@babylonjs/core';
+import { buildLivingEarth, createCelestialMaterial } from '../core/ProceduralMaterials.js';
 
 const COMPOSITIONS = {
   ice: { label: 'Gelo / Cometa', density: 900, color: '#7dd3fc', emissive: '#38bdf8' },
@@ -60,23 +61,21 @@ export class Era7Consciousness {
   init() {
     this.engine.setCameraTargetRadius(20, Math.PI / 2.25);
 
-    // Terra Viva no centro
-    this.earth = MeshBuilder.CreateSphere('livingEarth', { diameter: 3.6, segments: 36 }, this.scene);
-    this.earthMat = new StandardMaterial('livingEarthMat', this.scene);
-    this.earthMat.emissiveColor = new Color3(0.08, 0.42, 0.65);
-    this.earthMat.diffuseColor = new Color3(0.16, 0.65, 0.48);
-    this.earth.material = this.earthMat;
-    this.earth.parent = this.root;
+    // Terra Viva 3D multi-camada (continentes em relevo, oceanos especulares, nuvens e atmosfera Fresnel)
+    this.livingEarth = buildLivingEarth(this.scene, 'livingEarth', 3.7, this.root, '#38bdf8');
+    this.earth = this.livingEarth.mesh;
+    this.earthMat = this.earth.material;
     this.earth.isPickable = false;
 
     // Onda de choque de impacto na Terra (invisível até o impacto)
     this.impactShock = this.engine.createOrbitRing('meteor_shock', 1.9, '#f59e0b', this.root, 0.18, 0.0);
     this.impactShock.isPickable = false;
 
-    // Meteoro 3D parametrizável
-    this.meteor = MeshBuilder.CreateIcoSphere('earthMeteor', { radius: 0.65, subdivisions: 2 }, this.scene);
-    this.meteorMat = new StandardMaterial('meteorMat', this.scene);
+    // Meteoro 3D parametrizável com relevo e crateras reais
+    this.meteor = MeshBuilder.CreatePolyhedron('earthMeteor', { type: 2, size: 0.58 }, this.scene);
+    this.meteorMat = createCelestialMaterial(this.scene, 'meteorMat_rock', 'rock', '#d97706');
     this.meteor.material = this.meteorMat;
+    this.meteor.scaling.set(1.25, 0.88, 1.05);
     this.meteor.parent = this.root;
     this.meteor.isPickable = false;
 
@@ -154,11 +153,16 @@ export class Era7Consciousness {
     const { diameterKm, composition, angleDeg } = this.meteorParams;
     const comp = COMPOSITIONS[composition] || COMPOSITIONS.rock;
 
-    // Atualiza escala e material 3D do meteoro
+    // Atualiza escala irregular de asteroide e material 3D realista com bump map
     const visualScale = 0.45 + (diameterKm / 25) * 1.45;
-    this.meteor.scaling.setAll(visualScale);
-    this.meteorMat.diffuseColor = Color3.FromHexString(comp.color);
-    this.meteorMat.emissiveColor = Color3.FromHexString(comp.emissive).scale(0.65);
+    this.meteor.scaling.set(visualScale * 1.25, visualScale * 0.86, visualScale * 1.04);
+    if (this.lastCompKey !== composition) {
+      this.lastCompKey = composition;
+      if (this.meteor.material) this.meteor.material.dispose();
+      this.meteorMat = createCelestialMaterial(this.scene, `meteorMat_${composition}`, 'rock', comp.color);
+      this.meteorMat.emissiveColor = Color3.FromHexString(comp.emissive).scale(0.22);
+      this.meteor.material = this.meteorMat;
+    }
 
     // Atualiza posição inicial e trajetória conforme o ângulo (15° rasante -> 90° vertical)
     const rad = (angleDeg * Math.PI) / 180;
@@ -351,7 +355,7 @@ export class Era7Consciousness {
   }
 
   update(dt, elapsed) {
-    this.earth.rotation.y += dt * 0.32;
+    this.livingEarth.animate(dt);
 
     if (this.phase === 'meteor_setup') {
       this.meteor.rotation.x += dt * 1.4;

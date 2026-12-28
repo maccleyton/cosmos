@@ -7,6 +7,13 @@ import {
   ParticleSystem
 } from '@babylonjs/core';
 import { createHazardMesh } from './hazardHelper.js';
+import {
+  buildLivingStar,
+  createCelestialMaterial,
+  createCloudMaterial,
+  createAtmosphereShell,
+  createRadialDiskMesh
+} from '../core/ProceduralMaterials.js';
 
 /**
  * ERA V — Nascimento do Sistema Solar (9,2 bi de anos / há 4,6 bi)
@@ -35,12 +42,8 @@ export class Era5SolarSystem {
   init() {
     this.engine.setCameraTargetRadius(24, Math.PI / 2.6);
 
-    this.sun = MeshBuilder.CreateSphere('protoSun', { diameter: 3.1, segments: 32 }, this.scene);
-    const sunMat = new StandardMaterial('sunMat', this.scene);
-    sunMat.emissiveColor = new Color3(1.0, 0.72, 0.22);
-    sunMat.diffuseColor = new Color3(1.0, 0.85, 0.45);
-    this.sun.material = sunMat;
-    this.sun.parent = this.root;
+    this.livingSun = buildLivingStar(this.scene, 'protoSun', 3.2, '#f59e0b', this.root);
+    this.sun = this.livingSun.mesh;
     this.sun.isPickable = false;
 
     const ps = new ParticleSystem('protoDisk', 700, this.scene);
@@ -62,11 +65,11 @@ export class Era5SolarSystem {
     this.particles.push(ps);
 
     const specs = [
-      { name: 'Vênus', radius: 3.6, size: 0.82, speed: 0.85, color: '#eab308', angle: 0.4 },
-      { name: 'Terra (Zona Habitável)', radius: 5.2, size: 0.96, speed: 0.68, color: '#38bdf8', angle: 2.0, habitable: true },
-      { name: 'Marte', radius: 6.8, size: 0.78, speed: 0.55, color: '#f97316', angle: 3.5 },
-      { name: 'Júpiter', radius: 9.0, size: 1.55, speed: 0.36, color: '#d97706', angle: 5.0 },
-      { name: 'Saturno', radius: 11.4, size: 1.28, speed: 0.28, color: '#facc15', angle: 1.2, hasRings: true }
+      { name: 'Vênus', radius: 3.6, size: 0.84, speed: 0.85, color: '#eab308', kind: 'gas', angle: 0.4 },
+      { name: 'Terra (Zona Habitável)', radius: 5.2, size: 1.04, speed: 0.68, color: '#38bdf8', kind: 'earth', angle: 2.0, habitable: true },
+      { name: 'Marte', radius: 6.8, size: 0.80, speed: 0.55, color: '#e06c38', kind: 'rock', angle: 3.5 },
+      { name: 'Júpiter', radius: 9.0, size: 1.65, speed: 0.36, color: '#d97706', kind: 'gas', angle: 5.0 },
+      { name: 'Saturno', radius: 11.4, size: 1.36, speed: 0.28, color: '#facc15', kind: 'gas', angle: 1.2, hasRings: true }
     ];
 
     specs.forEach((spec, idx) => {
@@ -91,15 +94,9 @@ export class Era5SolarSystem {
 
       let saturnRing = null;
       if (spec.hasRings) {
-        saturnRing = MeshBuilder.CreateTorus('saturnRings', { diameter: spec.size * 2.1, thickness: 0.16, tessellation: 48 }, this.scene);
-        const rMat = new StandardMaterial('saturnRingMat', this.scene);
-        rMat.emissiveColor = new Color3(0.95, 0.82, 0.52);
-        rMat.alpha = 0.2;
-        saturnRing.material = rMat;
-        saturnRing.scaling.y = 0.15;
-        saturnRing.rotation.x = 0.35;
-        saturnRing.parent = mesh;
-        saturnRing.isPickable = false;
+        saturnRing = createRadialDiskMesh(this.scene, 'saturnRings', spec.size * 2.55, 'saturn', '#fde68a', mesh);
+        saturnRing.rotation.x = 0.38;
+        saturnRing.visibility = 0.35;
       }
 
       mesh.metadata = {
@@ -150,10 +147,18 @@ export class Era5SolarSystem {
     this.engine.spawnBurst(mesh.getAbsolutePosition(), meta.spec.color, 70, 5.2);
     this.hooks.onInteract(this.formedCount - 1, this.totalSteps);
 
-    mesh.material.wireframe = false;
-    mesh.material.emissiveColor = Color3.FromHexString(meta.spec.color).scale(0.85);
+    // Substitui o wireframe do embrião por material planetário realista 512px com relevo/nuvens!
+    mesh.material.dispose();
+    mesh.material = createCelestialMaterial(this.scene, `realPlanet_${meta.index}`, meta.spec.kind, meta.spec.color);
+    if (meta.spec.habitable) {
+      const clouds = MeshBuilder.CreateSphere('earthClouds', { diameter: meta.spec.size * 1.03, segments: 24 }, this.scene);
+      clouds.material = createCloudMaterial(this.scene, 'earthCloudMat');
+      clouds.parent = mesh;
+      clouds.isPickable = false;
+      createAtmosphereShell(this.scene, 'earthAtmoRim', meta.spec.size * 1.1, '#38bdf8', mesh, 3.2, 0.85);
+    }
     meta.orbitRing.material.alpha = meta.spec.habitable ? 0.65 : 0.42;
-    if (meta.saturnRing) meta.saturnRing.material.alpha = 0.78;
+    if (meta.saturnRing) meta.saturnRing.visibility = 1.0;
 
     if (this.formedCount >= this.totalSteps) {
       this.ended = true;
@@ -186,7 +191,7 @@ export class Era5SolarSystem {
       }
     }
 
-    this.sun.scaling.setAll(1 + Math.sin(elapsed * 3.2) * 0.04);
+    this.livingSun.animate(dt, elapsed);
     this.planets.forEach((p) => {
       const { spec, formed } = p.metadata;
       const a = spec.angle + elapsed * spec.speed;

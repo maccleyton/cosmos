@@ -6,8 +6,11 @@ import {
   Color3,
   Color4,
   HemisphericLight,
+  DirectionalLight,
   PointLight,
   GlowLayer,
+  DefaultRenderingPipeline,
+  ImageProcessingConfiguration,
   MeshBuilder,
   StandardMaterial,
   ParticleSystem,
@@ -70,22 +73,46 @@ export class CosmosEngine {
     this.camera.inertia = 0.88;
     this.camera.panningSensibility = 0;
 
-    // Iluminação base
+    // Iluminação 3D cinematográfica de 3 pontos (Key solar + Fill suave + Rim azul)
     this.hemiLight = new HemisphericLight('hemiLight', new Vector3(0, 1, 0), this.scene);
-    this.hemiLight.intensity = 0.45;
+    this.hemiLight.intensity = 0.28;
     this.hemiLight.diffuse = new Color3(0.85, 0.9, 1.0);
-    this.hemiLight.groundColor = new Color3(0.05, 0.07, 0.16);
+    this.hemiLight.groundColor = new Color3(0.03, 0.04, 0.11);
+
+    this.sunKeyLight = new DirectionalLight('sunKeyLight', new Vector3(-0.75, -0.45, 0.55), this.scene);
+    this.sunKeyLight.intensity = 2.2;
+    this.sunKeyLight.diffuse = new Color3(1.0, 0.95, 0.86);
 
     this.coreLight = new PointLight('coreLight', Vector3.Zero(), this.scene);
-    this.coreLight.intensity = 2.4;
+    this.coreLight.intensity = 2.2;
     this.coreLight.diffuse = new Color3(1.0, 0.84, 0.48);
 
-    // Camada de Bloom / Glow cinematográfico
+    // Camada de Glow + Pipeline HDR Cinematográfico (Bloom + ACES Tone Mapping + FXAA)
     this.glowLayer = new GlowLayer('cosmosGlow', this.scene, {
       mainTextureFixedSize: 512,
       blurKernelSize: 48
     });
-    this.glowLayer.intensity = 0.85;
+    this.glowLayer.intensity = 0.65;
+
+    try {
+      this.pipeline = new DefaultRenderingPipeline('cosmosHDR', true, this.scene, [this.camera]);
+      this.pipeline.fxaaEnabled = true;
+      this.pipeline.bloomEnabled = true;
+      this.pipeline.bloomThreshold = 0.62;
+      this.pipeline.bloomWeight = 0.45;
+      this.pipeline.bloomKernel = 64;
+      this.pipeline.bloomScale = 0.5;
+      this.pipeline.chromaticAberrationEnabled = true;
+      this.pipeline.chromaticAberration.aberrationAmount = 4;
+      this.pipeline.chromaticAberration.radialIntensity = 0.6;
+      this.pipeline.imageProcessingEnabled = true;
+      this.pipeline.imageProcessing.toneMappingEnabled = true;
+      this.pipeline.imageProcessing.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
+      this.pipeline.imageProcessing.contrast = 1.16;
+      this.pipeline.imageProcessing.exposure = 1.08;
+    } catch {
+      // Fallback gracioso em GPUs básicas
+    }
 
     // Textura compartilhada de partícula brilhante
     this.particleTex = createGlowParticleTexture(this.scene);
@@ -102,6 +129,8 @@ export class CosmosEngine {
     this.shakeTime = 0;
     this.shakeIntensity = 0;
     this.baseTarget = Vector3.Zero();
+    this.desiredRadius = 18;
+    this.desiredBeta = Math.PI / 2.35;
 
     this._setupPointerEvents();
     this._startLoop();
@@ -175,6 +204,14 @@ export class CosmosEngine {
 
       if (this.autoRotate) {
         this.camera.alpha += dt * 0.055;
+      }
+
+      // Fly-in cinematográfico suave da câmera ao trocar de Era ou detonar eventos
+      if (this.desiredRadius !== null) {
+        this.camera.radius += (this.desiredRadius - this.camera.radius) * Math.min(1, dt * 3.2);
+        if (Math.abs(this.desiredRadius - this.camera.radius) < 0.08) {
+          this.desiredRadius = null; // Libera zoom livre do usuário após o fly-in!
+        }
       }
 
       // Camera shake cinematográfico (Big Bang, Supernova, impactos)
@@ -291,7 +328,8 @@ export class CosmosEngine {
   }
 
   setCameraTargetRadius(radius, beta = Math.PI / 2.35) {
-    this.camera.radius = radius;
+    this.camera.radius = radius * 1.32; // Começa mais afastada para fly-in 3D cinematográfico!
+    this.desiredRadius = radius;
     this.camera.beta = beta;
   }
 

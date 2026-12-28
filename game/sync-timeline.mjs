@@ -27,7 +27,8 @@ html = html
   .replaceAll('./assets/', './game/dist/assets/')
   .replaceAll('./cover.png', './game/dist/cover.png')
   .replaceAll('../history.html', './history.html')
-  .replaceAll('../index.html', './index.html');
+  .replaceAll('../index.html', './index.html')
+  .replace('</head>', '  <link rel="stylesheet" href="./vendor/katex/katex.min.css" />\n  <script defer src="./vendor/katex/katex.min.js"></script>\n</head>');
 
 fs.writeFileSync(timelinePath, html, 'utf8');
 console.log('timeline.html atualizado com sucesso a partir de game/dist/index.html!');

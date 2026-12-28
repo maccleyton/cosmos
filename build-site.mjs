@@ -31,11 +31,14 @@ function copyDir(rel) {
   fs.cpSync(src, dst, { recursive: true });
 }
 
-// Páginas principais e capa oficial
+// Páginas principais, capa oficial e avisos de licenciamento/direitos autorais
 copyFile('index.html');
 copyFile('timeline.html');
 copyFile('history.html');
 copyFile('01. A Cronologia do Cosmos.png');
+copyFile('LICENSE');
+copyFile('COPYRIGHT.md');
+copyFile('THIRD_PARTY_LICENSES.md');
 
 // Capítulos do livro e MathJax local
 copyDir('book-chapters');

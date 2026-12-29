@@ -291,7 +291,7 @@
       "title": "Capítulo 01: As Bases da Realidade",
       "partLabel": "Parte I — Os Fundamentos",
       "themeIndex": 1,
-      "words": 4225,
+      "words": 4226,
       "readMinutes": 19,
       "file": "./book-chapters/sec-02.json"
     },
@@ -521,7 +521,7 @@
       "title": "Capítulo 19: Primeiros Organismos",
       "partLabel": "Parte VI — Origem e Evolução da Vida",
       "themeIndex": 6,
-      "words": 4053,
+      "words": 4054,
       "readMinutes": 18,
       "file": "./book-chapters/sec-25.json"
     },
@@ -601,7 +601,7 @@
       "title": "Capítulo 26: Extinções em Massa e Recuperações",
       "partLabel": "Parte VII — Explosão Biológica",
       "themeIndex": 7,
-      "words": 4088,
+      "words": 4089,
       "readMinutes": 19,
       "file": "./book-chapters/sec-33.json"
     },
@@ -936,5 +936,5 @@
       "file": "./book-chapters/sec-66.json"
     }
   ],
-  "totalWords": 200074
+  "totalWords": 200077
 }

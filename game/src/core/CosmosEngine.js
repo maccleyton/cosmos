@@ -18,6 +18,7 @@ import {
   PointerEventTypes,
   TransformNode
 } from '@babylonjs/core';
+import { createNebulaSky, spawnShockwave } from './Fx.js';
 
 /**
  * Gera uma textura circular radial suave (glow) em memória para partículas 3D,
@@ -92,24 +93,27 @@ export class CosmosEngine {
       mainTextureFixedSize: 512,
       blurKernelSize: 48
     });
-    this.glowLayer.intensity = 0.65;
+    this.glowLayer.intensity = 0.55;
 
     try {
       this.pipeline = new DefaultRenderingPipeline('cosmosHDR', true, this.scene, [this.camera]);
       this.pipeline.fxaaEnabled = true;
       this.pipeline.bloomEnabled = true;
-      this.pipeline.bloomThreshold = 0.62;
-      this.pipeline.bloomWeight = 0.45;
+      this.pipeline.bloomThreshold = 0.78;
+      this.pipeline.bloomWeight = 0.32;
       this.pipeline.bloomKernel = 64;
       this.pipeline.bloomScale = 0.5;
       this.pipeline.chromaticAberrationEnabled = true;
-      this.pipeline.chromaticAberration.aberrationAmount = 4;
+      this.pipeline.chromaticAberration.aberrationAmount = 1.5;
       this.pipeline.chromaticAberration.radialIntensity = 0.6;
       this.pipeline.imageProcessingEnabled = true;
       this.pipeline.imageProcessing.toneMappingEnabled = true;
       this.pipeline.imageProcessing.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_ACES;
       this.pipeline.imageProcessing.contrast = 1.16;
-      this.pipeline.imageProcessing.exposure = 1.08;
+      this.pipeline.imageProcessing.exposure = 1.02;
+      this.pipeline.imageProcessing.vignetteEnabled = true;
+      this.pipeline.imageProcessing.vignetteWeight = 1.8;
+      this.pipeline.samples = 4;
     } catch {
       // Fallback gracioso em GPUs básicas
     }
@@ -119,6 +123,8 @@ export class CosmosEngine {
 
     // Fundo estelar 3D permanente
     this.starfield = this._createDeepStarfield();
+    this.sky = createNebulaSky(this.scene, this.glowLayer);
+    this.introTime = 0;
 
     // Estado da era ativa
     this.activeEraController = null;
@@ -214,6 +220,15 @@ export class CosmosEngine {
         }
       }
 
+      // Entrada da era: a cena brota do centro com leve ultrapassagem elástica
+      if (this.eraRoot && this.introTime < 1) {
+        this.introTime = Math.min(1, this.introTime + dt / 1.1);
+        const k = this.introTime - 1;
+        const s = 1 + 2.3 * k * k * k + 1.3 * k * k;
+        this.eraRoot.scaling.setAll(Math.max(0.02, s));
+        this.eraRoot.rotation.y = -k * k * 1.4;
+      }
+
       // Camera shake cinematográfico (Big Bang, Supernova, impactos)
       if (this.shakeTime > 0) {
         this.shakeTime = Math.max(0, this.shakeTime - dt);
@@ -259,6 +274,7 @@ export class CosmosEngine {
     burst.disposeOnStop = true;
     burst.targetStopDuration = 0.9;
     burst.start();
+    if (count >= 40) spawnShockwave(this.scene, position, colorHex, power * 1.1);
   }
 
   /**
@@ -293,6 +309,9 @@ export class CosmosEngine {
     const [r, g, b] = eraData.accentRgb;
     this.coreLight.diffuse = new Color3(r, g, b);
 
+    this.sky.setTint(eraData.accent || Color3.FromArray(eraData.accentRgb).toHexString());
+    this.introTime = 0;
+
     // Reseta câmera suavemente
     this.camera.target = Vector3.Zero();
 
@@ -319,7 +338,7 @@ export class CosmosEngine {
     if (this.eraRoot) {
       const children = this.eraRoot.getChildMeshes(false);
       children.forEach((m) => {
-        if (m.material) m.material.dispose();
+        if (m.material) m.material.dispose(false, true);
         m.dispose();
       });
       this.eraRoot.dispose();
@@ -343,6 +362,7 @@ export class CosmosEngine {
    */
   setStarfieldVisible(visible) {
     if (!this.starfield) return;
+    this.sky.setVisible(visible);
     if (visible) {
       this.starfield.reset();
       this.starfield.manualEmitCount = 1400;

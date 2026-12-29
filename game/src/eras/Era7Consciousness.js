@@ -28,6 +28,7 @@ const COMPOSITIONS = {
  * FASE 2 — DESPERTAR DA CONSCIÊNCIA:
  *   Acender os 6 Marcos Evolutivos ao redor da Terra antes que a resiliência da biosfera acabe.
  */
+import { createRelicMesh, createRock } from '../core/Fx.js';
 export class Era7Consciousness {
   constructor({ engine, scene, root, eraData, hooks }) {
     this.engine = engine;
@@ -72,7 +73,7 @@ export class Era7Consciousness {
     this.impactShock.isPickable = false;
 
     // Meteoro 3D parametrizável com relevo e crateras reais
-    this.meteor = MeshBuilder.CreatePolyhedron('earthMeteor', { type: 2, size: 0.58 }, this.scene);
+    this.meteor = createRock(this.scene, 'earthMeteor', 0.62, this.root, 4, 0.36);
     this.meteorMat = createCelestialMaterial(this.scene, 'meteorMat_rock', 'rock', '#d97706');
     this.meteor.material = this.meteorMat;
     this.meteor.scaling.set(1.25, 0.88, 1.05);
@@ -282,7 +283,7 @@ export class Era7Consciousness {
       const r = 5.8;
       const pos = new Vector3(Math.cos(m.angle) * r, m.y, Math.sin(m.angle) * r);
 
-      const node = MeshBuilder.CreateIcoSphere(`mind_node_${idx}`, { radius: 0.7, subdivisions: 2 }, this.scene);
+      const node = createRelicMesh(this.scene, `mind_node_${idx}`, 0.75);
       const mat = new StandardMaterial(`mindMat_${idx}`, this.scene);
       const col = Color3.FromHexString(m.color);
       mat.emissiveColor = col.scale(0.65);

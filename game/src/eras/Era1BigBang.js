@@ -21,6 +21,8 @@ import {
  *   Após o clarão do Big Bang, surgem 4 Orbes das Forças Fundamentais e 2 Anomalias de Antimatéria.
  *   Capture as 4 forças antes que a Estabilidade Cósmica chegue a 0%, evitando a Antimatéria (-35%)!
  */
+import { createRelicMesh } from '../core/Fx.js';
+import { spikyGeometry } from './hazardHelper.js';
 export class Era1BigBang {
   constructor({ engine, scene, root, eraData, hooks }) {
     this.engine = engine;
@@ -186,10 +188,10 @@ export class Era1BigBang {
     ];
 
     forceSpecs.forEach((spec, idx) => {
-      const orb = MeshBuilder.CreateIcoSphere(`force_${idx}`, { radius: 0.68, subdivisions: 2 }, this.scene);
+      const orb = createRelicMesh(this.scene, `force_${idx}`, 0.82);
       const mat = new StandardMaterial(`forceMat_${idx}`, this.scene);
       const col = Color3.FromHexString(spec.color);
-      mat.emissiveColor = col.scale(1.0);
+      mat.emissiveColor = col.scale(0.55);
       mat.diffuseColor = col;
       orb.material = mat;
       orb.parent = this.root;
@@ -210,7 +212,7 @@ export class Era1BigBang {
       { radius: 6.5, angle: 3.9, speed: -0.95, yAmp: -1.3 }
     ];
     hazardSpecs.forEach((spec, idx) => {
-      const haz = MeshBuilder.CreatePolyhedron(`antimatter_${idx}`, { type: 1, size: 0.62 }, this.scene);
+      const haz = spikyGeometry(this.scene, `antimatter_${idx}`, 0.56);
       const mat = new StandardMaterial(`antiMat_${idx}`, this.scene);
       mat.emissiveColor = new Color3(0.95, 0.08, 0.16);
       mat.diffuseColor = new Color3(0.4, 0.02, 0.05);

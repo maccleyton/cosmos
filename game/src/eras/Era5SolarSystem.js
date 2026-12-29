@@ -65,11 +65,11 @@ export class Era5SolarSystem {
     this.particles.push(ps);
 
     const specs = [
-      { name: 'Vênus', radius: 3.6, size: 0.84, speed: 0.85, color: '#eab308', kind: 'gas', angle: 0.4 },
+      { name: 'Vênus', map: 'venus', radius: 3.6, size: 0.84, speed: 0.85, color: '#eab308', kind: 'gas', angle: 0.4 },
       { name: 'Terra (Zona Habitável)', radius: 5.2, size: 1.04, speed: 0.68, color: '#38bdf8', kind: 'earth', angle: 2.0, habitable: true },
-      { name: 'Marte', radius: 6.8, size: 0.80, speed: 0.55, color: '#e06c38', kind: 'rock', angle: 3.5 },
-      { name: 'Júpiter', radius: 9.0, size: 1.65, speed: 0.36, color: '#d97706', kind: 'gas', angle: 5.0 },
-      { name: 'Saturno', radius: 11.4, size: 1.36, speed: 0.28, color: '#facc15', kind: 'gas', angle: 1.2, hasRings: true }
+      { name: 'Marte', map: 'mars', radius: 6.8, size: 0.80, speed: 0.55, color: '#e06c38', kind: 'rock', angle: 3.5 },
+      { name: 'Júpiter', map: 'jupiter', radius: 9.0, size: 1.65, speed: 0.36, color: '#d97706', kind: 'gas', angle: 5.0 },
+      { name: 'Saturno', map: 'saturn', radius: 11.4, size: 1.36, speed: 0.28, color: '#facc15', kind: 'gas', angle: 1.2, hasRings: true }
     ];
 
     specs.forEach((spec, idx) => {
@@ -149,7 +149,7 @@ export class Era5SolarSystem {
 
     // Substitui o wireframe do embrião por material planetário realista 512px com relevo/nuvens!
     mesh.material.dispose();
-    mesh.material = createCelestialMaterial(this.scene, `realPlanet_${meta.index}`, meta.spec.kind, meta.spec.color);
+    mesh.material = createCelestialMaterial(this.scene, `realPlanet_${meta.index}`, meta.spec.kind, meta.spec.color, meta.spec.map);
     if (meta.spec.habitable) {
       const clouds = MeshBuilder.CreateSphere('earthClouds', { diameter: meta.spec.size * 1.03, segments: 24 }, this.scene);
       clouds.material = createCloudMaterial(this.scene, 'earthCloudMat');

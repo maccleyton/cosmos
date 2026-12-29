@@ -7,6 +7,7 @@ import {
   ParticleSystem
 } from '@babylonjs/core';
 import { createHazardMesh } from './hazardHelper.js';
+import { createNebulaPuff } from '../core/Fx.js';
 import { createCelestialMaterial, createAtmosphereShell } from '../core/ProceduralMaterials.js';
 
 /**
@@ -62,7 +63,8 @@ export class Era4FirstStars {
       const cloud = MeshBuilder.CreateIcoSphere(`cloud_${idx}`, { radius: 1.35, subdivisions: 2 }, this.scene);
       const cMat = new StandardMaterial(`cloudMat_${idx}`, this.scene);
       cMat.emissiveColor = new Color3(0.42, 0.22, 0.65);
-      cMat.alpha = 0.68;
+      cMat.alpha = 0.06;
+      cloud.visibility = 0; // volume de clique; o que se vê é o gás
       cloud.material = cMat;
       cloud.position = spec.pos.clone();
       cloud.parent = this.root;
@@ -74,6 +76,9 @@ export class Era4FirstStars {
         spec,
         label: `Colapso Gravitacional: ${spec.name}`
       };
+      cloud.metadata.puff = createNebulaPuff(this.scene, `molPuff_${idx}`, cloud, {
+        radius: 1.25, colors: [spec.color, '#7c3aed', '#1d4ed8'], count: 55, alpha: 0.2
+      });
       this.clouds.push(cloud);
     });
 
@@ -129,6 +134,8 @@ export class Era4FirstStars {
 
       mesh.scaling.setAll(0.68);
       mesh.material.dispose();
+      mesh.visibility = 1;
+      meta.puff.dispose();
       mesh.material = createCelestialMaterial(this.scene, `ignitedStar_${meta.index}`, 'star', meta.spec.color);
 
       if (this.ignitedStars === 4) {

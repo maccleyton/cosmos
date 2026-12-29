@@ -6,6 +6,7 @@ import {
   Vector3,
   ParticleSystem
 } from '@babylonjs/core';
+import { createRelicMesh } from '../core/Fx.js';
 import { createHazardMesh } from './hazardHelper.js';
 import { createAtmosphereShell, createRadialDiskMesh } from '../core/ProceduralMaterials.js';
 
@@ -83,10 +84,10 @@ export class Era8CosmicFuture {
     ];
 
     pillars.forEach((p, idx) => {
-      const orb = MeshBuilder.CreatePolyhedron(`memory_${idx}`, { type: 1, size: 0.68 }, this.scene);
+      const orb = createRelicMesh(this.scene, `memory_${idx}`, 0.68);
       const mat = new StandardMaterial(`memMat_${idx}`, this.scene);
       const col = Color3.FromHexString(p.color);
-      mat.emissiveColor = col.scale(1.15);
+      mat.emissiveColor = col.scale(0.55);
       mat.diffuseColor = col;
       orb.material = mat;
       orb.parent = this.root;

@@ -6,6 +6,7 @@ import {
   Vector3,
   ParticleSystem
 } from '@babylonjs/core';
+import { createMoleculeMesh } from '../core/Fx.js';
 import { createHazardMesh } from './hazardHelper.js';
 import {
   createCelestialMaterial,
@@ -130,10 +131,10 @@ export class Era6OriginOfLife {
     ];
 
     molSpecs.forEach((spec, idx) => {
-      const mol = MeshBuilder.CreatePolyhedron(`mol_${idx}`, { type: 1, size: 0.72 }, this.scene);
+      const mol = createMoleculeMesh(this.scene, `mol_${idx}`, 0.72);
       const mat = new StandardMaterial(`molMat_${idx}`, this.scene);
       const col = Color3.FromHexString(spec.color);
-      mat.emissiveColor = col.scale(0.95);
+      mat.emissiveColor = col.scale(0.42);
       mat.diffuseColor = col;
       mol.material = mat;
       mol.parent = this.root;

@@ -1,3 +1,4 @@
+import { planetTexture } from './PlanetMaps.js';
 import {
   DynamicTexture,
   StandardMaterial,
@@ -43,11 +44,40 @@ function seamlessFbm(nx, ny, baseFreqX = 8, baseFreqY = 4, seed = 1, octaves = 5
   return val / norm;
 }
 
+/** Material com mapa planetário real (ver PlanetMaps.js). */
+function createMappedMaterial(scene, name, kind, primaryHex, map) {
+  const mat = new StandardMaterial(name, scene);
+  const tex = planetTexture(scene, map);
+  mat.diffuseTexture = tex;
+  const base = Color3.FromHexString(primaryHex);
+  mat.emissiveFresnelParameters = new FresnelParameters();
+  if (kind === 'star') {
+    mat.emissiveTexture = tex;
+    mat.diffuseColor = Color3.Black();
+    mat.specularColor = Color3.Black();
+    mat.emissiveColor = new Color3(0.2, 0.14, 0.06);
+    mat.emissiveFresnelParameters.bias = 0.05;
+    mat.emissiveFresnelParameters.power = 2.6;
+    mat.emissiveFresnelParameters.leftColor = Color3.White();
+    mat.emissiveFresnelParameters.rightColor = base;
+  } else {
+    mat.specularColor = new Color3(0.08, 0.08, 0.09);
+    mat.emissiveColor = new Color3(0.05, 0.05, 0.06);
+    mat.emissiveFresnelParameters.bias = 0.02;
+    mat.emissiveFresnelParameters.power = 3.6;
+    mat.emissiveFresnelParameters.leftColor = base.scale(0.45);
+    mat.emissiveFresnelParameters.rightColor = Color3.Black();
+  }
+  return mat;
+}
+
 /**
  * Gera material 3D de alta resolução (512x256) sem costura (seamless 360°),
  * com bump map real e Fresnel tridimensional.
  */
-export function createCelestialMaterial(scene, name, kind = 'rock', primaryHex = '#f5b942') {
+export function createCelestialMaterial(scene, name, kind = 'rock', primaryHex = '#f5b942', map = null) {
+  if (!map && kind === 'star' && primaryHex.toLowerCase() === '#f5b942') map = 'sun';
+  if (map) return createMappedMaterial(scene, name, kind, primaryHex, map);
   const w = 512, h = 256;
   const diffTex = new DynamicTexture(`${name}_diff`, { width: w, height: h }, scene, true);
   const bumpTex = new DynamicTexture(`${name}_bump`, { width: w, height: h }, scene, true);
@@ -185,6 +215,17 @@ export function createCelestialMaterial(scene, name, kind = 'rock', primaryHex =
  * Camada de nuvens atmosféricas translúcidas seamless 360° para planetas terrestres/oceânicos
  */
 export function createCloudMaterial(scene, name, tintHex = '#ffffff') {
+  if (tintHex.toLowerCase() === '#f8fafc' || tintHex.toLowerCase() === '#ffffff') {
+    const m = new StandardMaterial(name, scene);
+    const t = planetTexture(scene, 'clouds');
+    t.getAlphaFromRGB = true;
+    m.opacityTexture = t;
+    m.diffuseColor = new Color3(0.95, 0.97, 1.0);
+    m.specularColor = Color3.Black();
+    m.emissiveColor = new Color3(0.08, 0.09, 0.11);
+    m.backFaceCulling = true;
+    return m;
+  }
   const w = 512, h = 256;
   const tex = new DynamicTexture(`${name}_clouds`, { width: w, height: h }, scene, true);
   tex.wrapU = Texture.WRAP_ADDRESSMODE;

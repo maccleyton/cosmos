@@ -7,6 +7,7 @@ import {
   ParticleSystem
 } from '@babylonjs/core';
 import { createHazardMesh } from './hazardHelper.js';
+import { createNebulaPuff } from '../core/Fx.js';
 
 /**
  * ERA III — Recombinação e a Primeira Luz (380.000 anos)
@@ -38,11 +39,14 @@ export class Era3Recombination {
     this.fogSphere = MeshBuilder.CreateSphere('primordialFog', { diameter: 24, segments: 24, sideOrientation: 1 }, this.scene);
     this.fogMat = new StandardMaterial('primordialFogMat', this.scene);
     this.fogMat.emissiveColor = new Color3(0.95, 0.56, 0.22);
-    this.fogMat.alpha = 0.34;
+    this.fogMat.alpha = 0.07;
     this.fogMat.disableLighting = true;
     this.fogSphere.material = this.fogMat;
     this.fogSphere.parent = this.root;
     this.fogSphere.isPickable = false;
+    this.fogCloud = createNebulaPuff(this.scene, 'fogPuffs', this.root, {
+      radius: 8, colors: ['#f59e0b', '#ea580c', '#fbbf24'], count: 150, alpha: 0.11, stretch: [1.2, 0.8, 1.2]
+    });
 
     this.cmbParticles = new ParticleSystem('cmbPhotons', 800, this.scene);
     this.cmbParticles.particleTexture = this.engine.particleTex;
@@ -138,7 +142,9 @@ export class Era3Recombination {
     atom.ring.material.alpha = 0.68;
 
     const clarity = this.capturedCount / this.totalSteps;
-    this.fogMat.alpha = Math.max(0.0, 0.34 * (1 - clarity));
+    this.fogMat.alpha = Math.max(0.0, 0.07 * (1 - clarity));
+    this.fogCloud.scaling.setAll(1 + clarity * 1.6);
+    if (clarity >= 1) this.fogCloud.dispose();
     this.cmbParticles.minEmitPower = 0.4 + clarity * 4.5;
     this.cmbParticles.maxEmitPower = 1.2 + clarity * 7.5;
 
@@ -192,6 +198,8 @@ export class Era3Recombination {
         el.position = Vector3.Lerp(el.position, target, dt * 8);
       }
     });
+
+    if (!this.fogCloud.isDisposed()) this.fogCloud.rotation.y += dt * 0.12;
 
     this.nuclei.forEach((n, i) => {
       n.ring.rotation.y += dt * (0.6 + i * 0.08);

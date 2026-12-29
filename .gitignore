@@ -12,3 +12,6 @@ desktop.ini
 .DS_Store
 Thumbs.db
 *.log
+
+# Arquivos temporários de entrega
+_to_delete/

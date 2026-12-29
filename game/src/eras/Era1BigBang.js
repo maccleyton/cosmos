@@ -110,7 +110,7 @@ export class Era1BigBang {
     }
 
     this.hooks.setBigBangPanel(true, this.planckEnergy);
-    if (this.planckEnergy >= 68 && this.planckEnergy <= 92) {
+    if (Math.round(this.planckEnergy) >= 68 && Math.round(this.planckEnergy) <= 92) {
       this.hooks.onProgress(0, this.totalSteps, 'ZONA CRÍTICA ATINGIDA! Clique agora em "DETONAR BIG BANG" antes que a energia decaia ou sobrecarregue!');
     }
   }
@@ -121,18 +121,21 @@ export class Era1BigBang {
   detonateBigBang() {
     if (this.phase !== 'vacuum') return;
 
-    if (this.planckEnergy < 68) {
+    // Julga o mesmo valor inteiro que o painel mostra (67,6 aparece como 68% e deve valer 68%)
+    const energy = Math.round(this.planckEnergy);
+
+    if (energy < 68) {
       this._triggerFail(
         'VÁCUO ESTÉRIL (INFLAÇÃO ABORTADA)',
-        `Energia de Planck insuficiente (${Math.round(this.planckEnergy)}%). Sem atingir a densidade crítica (68%–92%), o campo inflaton nunca despertou e o universo permaneceu escuro e vazio.`
+        `Energia de Planck insuficiente (${energy}%). Sem atingir a densidade crítica (68%–92%), o campo inflaton nunca despertou e o universo permaneceu escuro e vazio.`
       );
       return;
     }
 
-    if (this.planckEnergy > 92) {
+    if (energy > 92) {
       this._triggerFail(
         'BIG CRUNCH INSTANTÂNEO',
-        `Sobrecarga crítica (${Math.round(this.planckEnergy)}%)! A gravidade primordial superou a expansão e colapsou o cosmos em menos de 10⁻⁴³ segundos.`
+        `Sobrecarga crítica (${energy}%)! A gravidade primordial superou a expansão e colapsou o cosmos em menos de 10⁻⁴³ segundos.`
       );
       return;
     }
@@ -301,9 +304,9 @@ export class Era1BigBang {
       this.singularity.scaling.setAll(scale);
 
       // Cor muda de azul frio -> dourado na zona crítica (68–92) -> vermelho perigo (>92)
-      if (this.planckEnergy > 92) {
+      if (Math.round(this.planckEnergy) > 92) {
         this.singularity.material.emissiveColor = new Color3(1.0, 0.2, 0.15);
-      } else if (this.planckEnergy >= 68) {
+      } else if (Math.round(this.planckEnergy) >= 68) {
         this.singularity.material.emissiveColor = new Color3(1.0, 0.86, 0.35);
       } else {
         this.singularity.material.emissiveColor = new Color3(0.45, 0.76, 1.0);

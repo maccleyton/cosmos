@@ -12,6 +12,7 @@ import {
   DefaultRenderingPipeline,
   ImageProcessingConfiguration,
   MeshBuilder,
+  Mesh,
   StandardMaterial,
   ParticleSystem,
   DynamicTexture,
@@ -137,7 +138,7 @@ class MiniStage3D {
 
   clear() {
     this.updater = null;
-    this.particles.forEach((p) => p.dispose());
+    this.particles.forEach((p) => p.dispose(false)); // false: a textura é compartilhada pelo palco
     this.particles = [];
     if (this.root) {
       this.root.getChildMeshes(false).forEach((m) => {
@@ -174,6 +175,49 @@ class MiniStage3D {
     m.alpha = alpha;
     m.wireframe = wireframe;
     return m;
+  }
+
+  /** Nós luminosos e filamentos: um material por cor e duas malhas fundidas (poucas draw calls). */
+  web(prefix, points, { maxDist, segments, diameter, haloScale, colors }) {
+    const scene = this.scene;
+    const flat = (name, hex, alpha = 1) => {
+      const m = new StandardMaterial(name, scene);
+      m.emissiveColor = Color3.FromHexString(hex);
+      m.disableLighting = true;
+      m.alpha = alpha;
+      return m;
+    };
+    const nodeMats = {};
+    points.forEach((p, i) => {
+      const hex = colors(i);
+      const d = diameter(i);
+      const node = MeshBuilder.CreateSphere(`${prefix}_n_${i}`, { diameter: d, segments: 14 }, scene);
+      node.material = (nodeMats[hex] ||= flat(`${prefix}_nm_${hex}`, hex));
+      node.position = p;
+      node.parent = this.root;
+      createAtmosphereShell(scene, `${prefix}_h_${i}`, d * haloScale, hex, node, 2.2, 0.9);
+    });
+    const cores = [], sheaths = [];
+    for (let i = 0; i < points.length; i++) {
+      for (let j = i + 1; j < points.length; j++) {
+        if (Vector3.Distance(points[i], points[j]) >= maxDist) continue;
+        const mid = Vector3.Center(points[i], points[j]).scale(0.84);
+        const path = [];
+        for (let s = 0; s <= segments; s++) {
+          const t = s / segments, it = 1 - t;
+          path.push(points[i].scale(it * it).add(mid.scale(2 * it * t)).add(points[j].scale(t * t)));
+        }
+        cores.push(MeshBuilder.CreateTube(`${prefix}_f`, { path, radius: 0.019, tessellation: 6 }, scene));
+        sheaths.push(MeshBuilder.CreateTube(`${prefix}_g`, { path, radius: 0.068, tessellation: 6 }, scene));
+      }
+    }
+    [[cores, '#c084fc', 0.6, 'core'], [sheaths, '#6366f1', 0.13, 'gas']].forEach(([list, hex, alpha, tag]) => {
+      const merged = Mesh.MergeMeshes(list, true, true);
+      if (!merged) return;
+      merged.material = flat(`${prefix}_${tag}`, hex, alpha);
+      merged.parent = this.root;
+      merged.isPickable = false;
+    });
   }
 
   celestial(name, kind, hex, map) {
@@ -288,44 +332,17 @@ export function mountStructuresStage(canvas) {
         const theta = (i / 22) * Math.PI * 2 * 2.4;
         const phi = Math.acos(1 - 2 * ((i + 0.5) / 22));
         const rad = 2.2 + (i % 4) * 1.15;
-        const pos = new Vector3(
+        nodes.push(new Vector3(
           rad * Math.sin(phi) * Math.cos(theta),
           rad * Math.cos(phi),
           rad * Math.sin(phi) * Math.sin(theta)
-        );
-        const colHex = i % 3 === 0 ? '#fde68a' : i % 2 === 0 ? '#f5b942' : '#7dd3fc';
-        const d = 0.24 + (i % 3) * 0.1;
-        const core = MeshBuilder.CreateSphere(`gal_n_${i}`, { diameter: d, segments: 16 }, scene);
-        core.material = stage.celestial(`gnm_${i}`, 'star', colHex);
-        core.position = pos;
-        core.parent = root;
-        createAtmosphereShell(scene, `gal_halo_${i}`, d * 2.6, colHex, core, 2.2, 0.9);
-        nodes.push(pos);
+        ));
       }
-      for (let i = 0; i < nodes.length; i++) {
-        for (let j = i + 1; j < nodes.length; j++) {
-          const dist = Vector3.Distance(nodes[i], nodes[j]);
-          if (dist < 4.3) {
-            const mid = Vector3.Center(nodes[i], nodes[j]).scale(0.84);
-            const curve = [];
-            for (let s = 0; s <= 12; s++) {
-              const t = s / 12;
-              const it = 1 - t;
-              curve.push(
-                nodes[i].scale(it * it)
-                  .add(mid.scale(2 * it * t))
-                  .add(nodes[j].scale(t * t))
-              );
-            }
-            const coreFil = MeshBuilder.CreateTube(`fil_${i}_${j}`, { path: curve, radius: 0.018, tessellation: 6 }, scene);
-            coreFil.material = stage.mat(`fm_${i}_${j}`, '#c084fc', 0.55);
-            coreFil.parent = root;
-            const gasSheath = MeshBuilder.CreateTube(`filg_${i}_${j}`, { path: curve, radius: 0.065, tessellation: 6 }, scene);
-            gasSheath.material = stage.mat(`fgm_${i}_${j}`, '#6366f1', 0.12);
-            gasSheath.parent = root;
-          }
-        }
-      }
+      stage.web('gal', nodes, {
+        maxDist: 4.3, segments: 12, haloScale: 2.6,
+        diameter: (i) => 0.24 + (i % 3) * 0.1,
+        colors: (i) => (i % 3 === 0 ? '#fde68a' : i % 2 === 0 ? '#f5b942' : '#7dd3fc')
+      });
       stage.ps('webDust', 480, new Color4(0.68, 0.42, 0.98, 0.45), new Color4(0.35, 0.78, 1.0, 0.4), 95, 5.2, 0.25);
       stage.updater = (dt) => { root.rotation.y += dt * 0.16; };
     }
@@ -347,33 +364,13 @@ export function mountPhenomenaStage(canvas) {
     for (let i = 0; i < count; i++) {
       const a = i * 1.95;
       const r = 2.0 + (i % 4) * 1.3;
-      const p = new Vector3(Math.cos(a) * r, ((i % 5) - 2) * 1.35, Math.sin(a) * r);
-      const colHex = i % 3 === 0 ? '#fde68a' : '#38bdf8';
-      const node = MeshBuilder.CreateSphere(`cw_${i}`, { diameter: 0.28, segments: 14 }, scene);
-      node.material = stage.celestial(`cwm_${i}`, 'star', colHex);
-      node.position = p;
-      node.parent = root;
-      createAtmosphereShell(scene, `cwh_${i}`, 0.72, colHex, node, 2.2, 0.85);
-      pts.push(p);
+      pts.push(new Vector3(Math.cos(a) * r, ((i % 5) - 2) * 1.35, Math.sin(a) * r));
     }
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        if (Vector3.Distance(pts[i], pts[j]) < 4.4) {
-          const mid = Vector3.Center(pts[i], pts[j]).scale(0.84);
-          const curve = [];
-          for (let s = 0; s <= 10; s++) {
-            const t = s / 10, it = 1 - t;
-            curve.push(pts[i].scale(it * it).add(mid.scale(2 * it * t)).add(pts[j].scale(t * t)));
-          }
-          const t = MeshBuilder.CreateTube(`cf_${i}_${j}`, { path: curve, radius: 0.02, tessellation: 6 }, scene);
-          t.material = stage.mat(`cfm_${i}_${j}`, '#c084fc', 0.55);
-          t.parent = root;
-          const g = MeshBuilder.CreateTube(`cfg_${i}_${j}`, { path: curve, radius: 0.07, tessellation: 6 }, scene);
-          g.material = stage.mat(`cfgm_${i}_${j}`, '#6366f1', 0.13);
-          g.parent = root;
-        }
-      }
-    }
+    stage.web('cw', pts, {
+      maxDist: 4.4, segments: 10, haloScale: 2.6,
+      diameter: () => 0.28,
+      colors: (i) => (i % 3 === 0 ? '#fde68a' : '#38bdf8')
+    });
     stage.ps('cwDust', 450, new Color4(0.68, 0.42, 0.98, 0.45), new Color4(0.35, 0.78, 1.0, 0.4), 90, 5.0, 0.25);
     stage.updater = (dt) => { root.rotation.y += dt * 0.2; };
   }
@@ -914,7 +911,7 @@ export function mountCompositionStage(canvas) {
     if (key === 'energia-escura') {
       const shells = [];
       for (let i = 0; i < 3; i++) {
-        const sp = MeshBuilder.CreateSphere(`de_${i}`, { diameter: 3.5 + i * 2.4, segments: 18 }, scene);
+        const sp = MeshBuilder.CreateSphere(`de_${i}`, { diameter: 5.6, segments: 18 }, scene);
         sp.material = stage.mat(`dem_${i}`, '#a855f7', 0.24 - i * 0.05, true);
         sp.parent = root;
         shells.push(sp);
@@ -922,7 +919,9 @@ export function mountCompositionStage(canvas) {
       stage.ps('dePs', 600, new Color4(0.66, 0.33, 0.97, 0.85), new Color4(0.5, 0.55, 1.0, 0.65), 160, 2.0, 4.4);
       stage.updater = (dt, el) => {
         shells.forEach((s, idx) => {
-          s.scaling.setAll(1 + ((el * 0.35 + idx * 0.33) % 1) * 0.55);
+          const phase = (el * 0.22 + idx / 3) % 1;
+          s.scaling.setAll(0.55 + phase * 1.1);
+          s.material.alpha = Math.sin(phase * Math.PI) * 0.28; // some antes de reiniciar
           s.rotation.y += dt * 0.2;
         });
       };
@@ -967,33 +966,13 @@ export function mountCompositionStage(canvas) {
       for (let i = 0; i < 20; i++) {
         const a = i * 1.9;
         const r = 2.0 + (i % 4) * 1.25;
-        const p = new Vector3(Math.cos(a) * r, ((i % 5) - 2) * 1.4, Math.sin(a) * r);
-        const colHex = i % 3 === 0 ? '#fde68a' : '#38bdf8';
-        const node = MeshBuilder.CreateSphere(`tw_${i}`, { diameter: 0.28, segments: 14 }, scene);
-        node.material = stage.celestial(`twm_${i}`, 'star', colHex);
-        node.position = p;
-        node.parent = root;
-        createAtmosphereShell(scene, `twh_${i}`, 0.74, colHex, node, 2.2, 0.85);
-        pts.push(p);
+        pts.push(new Vector3(Math.cos(a) * r, ((i % 5) - 2) * 1.4, Math.sin(a) * r));
       }
-      for (let i = 0; i < pts.length; i++) {
-        for (let j = i + 1; j < pts.length; j++) {
-          if (Vector3.Distance(pts[i], pts[j]) < 4.5) {
-            const mid = Vector3.Center(pts[i], pts[j]).scale(0.84);
-            const curve = [];
-            for (let s = 0; s <= 10; s++) {
-              const t = s / 10, it = 1 - t;
-              curve.push(pts[i].scale(it * it).add(mid.scale(2 * it * t)).add(pts[j].scale(t * t)));
-            }
-            const t = MeshBuilder.CreateTube(`tf_${i}_${j}`, { path: curve, radius: 0.02, tessellation: 6 }, scene);
-            t.material = stage.mat(`tfm_${i}_${j}`, '#c084fc', 0.55);
-            t.parent = root;
-            const g = MeshBuilder.CreateTube(`tfg_${i}_${j}`, { path: curve, radius: 0.07, tessellation: 6 }, scene);
-            g.material = stage.mat(`tfgm_${i}_${j}`, '#6366f1', 0.13);
-            g.parent = root;
-          }
-        }
-      }
+      stage.web('tw', pts, {
+        maxDist: 4.5, segments: 10, haloScale: 2.6,
+        diameter: () => 0.28,
+        colors: (i) => (i % 3 === 0 ? '#fde68a' : '#38bdf8')
+      });
       stage.ps('twDust', 420, new Color4(0.68, 0.42, 0.98, 0.45), new Color4(0.35, 0.78, 1.0, 0.4), 85, 5.0, 0.25);
       stage.updater = (dt) => { root.rotation.y += dt * 0.2; };
     } else {

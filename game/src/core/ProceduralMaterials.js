@@ -71,6 +71,8 @@ function createMappedMaterial(scene, name, kind, primaryHex, map) {
   return mat;
 }
 
+const pixelCache = new Map();
+
 /**
  * Gera material 3D de alta resolução (512x256) sem costura (seamless 360°),
  * com bump map real e Fresnel tridimensional.
@@ -78,7 +80,10 @@ function createMappedMaterial(scene, name, kind, primaryHex, map) {
 export function createCelestialMaterial(scene, name, kind = 'rock', primaryHex = '#f5b942', map = null) {
   if (!map && kind === 'star' && primaryHex.toLowerCase() === '#f5b942') map = 'sun';
   if (map) return createMappedMaterial(scene, name, kind, primaryHex, map);
-  const w = 512, h = 256;
+  // Estrelas são autoemissivas: metade da resolução basta. Os pixels gerados ficam em cache
+  // para que revisitar uma cena não recalcule o ruído no processador (causa de travadas).
+  const isStar = kind === 'star';
+  const w = isStar ? 256 : 512, h = isStar ? 128 : 256;
   const diffTex = new DynamicTexture(`${name}_diff`, { width: w, height: h }, scene, true);
   const bumpTex = new DynamicTexture(`${name}_bump`, { width: w, height: h }, scene, true);
   diffTex.wrapU = Texture.WRAP_ADDRESSMODE;
@@ -86,13 +91,15 @@ export function createCelestialMaterial(scene, name, kind = 'rock', primaryHex =
 
   const ctx = diffTex.getContext();
   const bCtx = bumpTex.getContext();
-  const img = ctx.createImageData(w, h);
-  const bImg = bCtx.createImageData(w, h);
-
   const base = Color3.FromHexString(primaryHex);
-  const seed = name.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 7);
+  const seedFrom = (text) => text.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 7);
+  const seed = seedFrom(isStar ? primaryHex : name);
+  const cacheKey = `${kind}|${primaryHex}|${seed}`;
+  const cached = pixelCache.get(cacheKey);
+  const img = cached?.img || ctx.createImageData(w, h);
+  const bImg = cached?.bImg || bCtx.createImageData(w, h);
 
-  for (let y = 0; y < h; y++) {
+  for (let y = 0; !cached && y < h; y++) {
     const ny = y / h;
     for (let x = 0; x < w; x++) {
       const nx = x / w;
@@ -177,6 +184,7 @@ export function createCelestialMaterial(scene, name, kind = 'rock', primaryHex =
     }
   }
 
+  if (!cached) pixelCache.set(cacheKey, { img, bImg });
   ctx.putImageData(img, 0, 0);
   bCtx.putImageData(bImg, 0, 0);
   diffTex.update();

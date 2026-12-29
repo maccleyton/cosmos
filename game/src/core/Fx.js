@@ -167,7 +167,7 @@ function staticCloud(scene, name, parent, count, puff, place, size) {
   const corners = [[0, 0], [1, 0], [1, 1], [0, 1]];
   for (let i = 0; i < count; i++) {
     const p = place(i);
-    const s = rand(size[0], size[1]), angle = rand(0, Math.PI * 2);
+    const s = p.size ?? rand(size[0], size[1]), angle = rand(0, Math.PI * 2);
     for (const [u, v] of corners) {
       positions.push(p.pos.x, p.pos.y, p.pos.z);
       uvs.push(u, v);
@@ -204,6 +204,11 @@ const rgba = (hex, a) => {
   const c = Color3.FromHexString(hex);
   return new Color4(c.r, c.g, c.b, a);
 };
+
+/** Sprites com posição, cor e tamanho próprios: items = [{ pos, color, size }] */
+export function createSpriteCloud(scene, name, parent, items, puff = false) {
+  return staticCloud(scene, name, parent, items.length, puff, (i) => items[i], [0.1, 0.1]);
+}
 
 /** Nuvem de gás volumétrica (nebulosas, nuvens moleculares, caudas) */
 export function createNebulaPuff(scene, name, parent, { radius = 2, colors = ['#8b5cf6', '#38bdf8'], count = 70, alpha = 0.16, stretch = [1, 0.75, 1] } = {}) {

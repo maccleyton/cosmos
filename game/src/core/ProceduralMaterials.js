@@ -7,6 +7,7 @@ import {
   MeshBuilder,
   Texture
 } from '@babylonjs/core';
+import { createStarBody } from './Cosmic.js';
 
 function pseudoNoise(x, y, seed = 1) {
   const n = Math.sin(x * 12.9898 + y * 78.233 + seed * 37.719) * 43758.5453;
@@ -368,23 +369,13 @@ export function createRadialDiskMesh(scene, name, outerDiameter, mode = 'accreti
 /**
  * Monta uma Estrela 3D viva completa (fotosfera com plasma em movimento + coroa solar Fresnel)
  */
-export function buildLivingStar(scene, name, diameter, hexColor, parent) {
-  const star = MeshBuilder.CreateSphere(name, { diameter, segments: 36 }, scene);
-  const mat = createCelestialMaterial(scene, `${name}_mat`, 'star', hexColor);
-  star.material = mat;
-  star.parent = parent;
-
-  const corona = createAtmosphereShell(scene, `${name}_corona`, diameter * 1.18, hexColor, star, 2.2, 0.95);
+export function buildLivingStar(scene, name, diameter, hexColor, parent, options) {
+  const { mesh, corona } = createStarBody(scene, name, diameter, hexColor, parent, options);
   return {
-    mesh: star,
+    mesh,
     corona,
-    animate(dt, elapsed) {
-      star.rotation.y += dt * 0.18;
-      if (mat.diffuseTexture) {
-        mat.diffuseTexture.uOffset += dt * 0.025;
-        mat.diffuseTexture.vOffset = Math.sin(elapsed * 0.4) * 0.015;
-      }
-      corona.scaling.setAll(1 + Math.sin(elapsed * 3.2) * 0.025);
+    animate(dt) {
+      mesh.rotation.y += dt * 0.12;
     }
   };
 }

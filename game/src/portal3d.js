@@ -25,7 +25,8 @@ import {
   buildLivingStar,
   buildLivingEarth
 } from './core/ProceduralMaterials.js';
-import { createNebulaSky, createNebulaPuff, createSpiralGalaxy, createRock, createStream, spawnShockwave } from './core/Fx.js';
+import { createCosmicWeb, cosmicWebData, createGalaxyField, createHubbleFlow, createCmbSphere, createLabel } from './core/Cosmic.js';
+import { createSpriteCloud, createNebulaSky, createNebulaPuff, createSpiralGalaxy, createRock, createStream, spawnShockwave } from './core/Fx.js';
 
 function makeGlowTex(scene, name) {
   const tex = new DynamicTexture(name, 128, scene, false);
@@ -177,49 +178,6 @@ class MiniStage3D {
     return m;
   }
 
-  /** Nós luminosos e filamentos: um material por cor e duas malhas fundidas (poucas draw calls). */
-  web(prefix, points, { maxDist, segments, diameter, haloScale, colors }) {
-    const scene = this.scene;
-    const flat = (name, hex, alpha = 1) => {
-      const m = new StandardMaterial(name, scene);
-      m.emissiveColor = Color3.FromHexString(hex);
-      m.disableLighting = true;
-      m.alpha = alpha;
-      return m;
-    };
-    const nodeMats = {};
-    points.forEach((p, i) => {
-      const hex = colors(i);
-      const d = diameter(i);
-      const node = MeshBuilder.CreateSphere(`${prefix}_n_${i}`, { diameter: d, segments: 14 }, scene);
-      node.material = (nodeMats[hex] ||= flat(`${prefix}_nm_${hex}`, hex));
-      node.position = p;
-      node.parent = this.root;
-      createAtmosphereShell(scene, `${prefix}_h_${i}`, d * haloScale, hex, node, 2.2, 0.9);
-    });
-    const cores = [], sheaths = [];
-    for (let i = 0; i < points.length; i++) {
-      for (let j = i + 1; j < points.length; j++) {
-        if (Vector3.Distance(points[i], points[j]) >= maxDist) continue;
-        const mid = Vector3.Center(points[i], points[j]).scale(0.84);
-        const path = [];
-        for (let s = 0; s <= segments; s++) {
-          const t = s / segments, it = 1 - t;
-          path.push(points[i].scale(it * it).add(mid.scale(2 * it * t)).add(points[j].scale(t * t)));
-        }
-        cores.push(MeshBuilder.CreateTube(`${prefix}_f`, { path, radius: 0.019, tessellation: 6 }, scene));
-        sheaths.push(MeshBuilder.CreateTube(`${prefix}_g`, { path, radius: 0.068, tessellation: 6 }, scene));
-      }
-    }
-    [[cores, '#c084fc', 0.6, 'core'], [sheaths, '#6366f1', 0.13, 'gas']].forEach(([list, hex, alpha, tag]) => {
-      const merged = Mesh.MergeMeshes(list, true, true);
-      if (!merged) return;
-      merged.material = flat(`${prefix}_${tag}`, hex, alpha);
-      merged.parent = this.root;
-      merged.isPickable = false;
-    });
-  }
-
   celestial(name, kind, hex, map) {
     return createCelestialMaterial(this.scene, name, kind, hex, map);
   }
@@ -272,79 +230,97 @@ class MiniStage3D {
 /* ============================================================================
    1. ESTRUTURAS DO UNIVERSO (13,8 bi | 93 bi al | ~2 tri)
    ============================================================================ */
+const OBSERVABLE_WEB = { radius: 4.5, voids: 40, count: 14000, boost: 1.2 };
+
 export function mountStructuresStage(canvas) {
   const stage = new MiniStage3D(canvas, 15.5);
+  // prepara as teias enquanto o navegador está ocioso, para a primeira troca ser imediata
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
+  idle(() => { cosmicWebData(); idle(() => cosmicWebData(OBSERVABLE_WEB)); });
 
   function show(mode) {
     stage.clear();
     const { scene, root } = stage;
 
+    const faceCamera = (offset = 0) => { root.rotation.y = -stage.camera.alpha - Math.PI / 2 + offset; };
+
     if (mode === 'age') {
-      stage.camera.radius = 16;
-      const rings = [];
-      for (let i = 0; i < 16; i++) {
-        const t = i / 15;
-        const x = (t - 0.5) * 11;
-        const r = 0.35 + Math.pow(t, 0.55) * 3.1 + (t > 0.72 ? Math.pow(t - 0.72, 2) * 5.0 : 0);
-        const col = t < 0.15 ? '#fff3c4' : t < 0.45 ? '#f5b942' : t < 0.75 ? '#38bdf8' : '#a855f7';
-        const ring = stage.ring(`exp_${i}`, r, col, 0.055, 0.75);
-        ring.rotation.z = Math.PI / 2;
-        ring.position.x = x;
-        rings.push(ring);
+      // Linha do tempo em forma de funil: Big Bang → fundo de micro-ondas → primeiras estrelas → galáxias
+      stage.camera.radius = 15;
+      const width = (t) => 0.12 + 2.4 * (1 - Math.exp(-t * 9)) + 1.5 * Math.pow(Math.max(0, t - 0.55) / 0.45, 2);
+      const X = (t) => (t - 0.5) * 11.5;
+      const grid = [];
+      for (let k = 0; k < 18; k++) {
+        const a = (k / 18) * Math.PI * 2;
+        grid.push(Array.from({ length: 70 }, (_, n) => {
+          const t = n / 69;
+          return new Vector3(X(t), Math.cos(a) * width(t), Math.sin(a) * width(t));
+        }));
       }
-      const origin = MeshBuilder.CreateSphere('bb_origin', { diameter: 0.95, segments: 24 }, scene);
-      origin.material = stage.mat('bb_o_m', '#fff7d6');
-      origin.position.x = -5.5;
-      origin.parent = root;
+      for (let n = 1; n <= 11; n++) {
+        const t = n / 11;
+        grid.push(Array.from({ length: 49 }, (_, k) => {
+          const a = (k / 48) * Math.PI * 2;
+          return new Vector3(X(t), Math.cos(a) * width(t), Math.sin(a) * width(t));
+        }));
+      }
+      const lines = MeshBuilder.CreateLineSystem('ageGrid', { lines: grid }, scene);
+      lines.color = Color3.FromHexString('#5b7bd6');
+      lines.alpha = 0.22;
+      lines.parent = root;
+
+      const cmb = [], matter = [], galaxies = [];
+      const inSlice = (t, fill = 0.95) => {
+        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * width(t) * fill;
+        return new Vector3(X(t) + (Math.random() - 0.5) * 0.12, Math.cos(a) * r, Math.sin(a) * r);
+      };
+      const tone = (hex, a) => Color4.FromColor3(Color3.FromHexString(hex), a);
+      for (let i = 0; i < 900; i++) {
+        const hex = ['#ffb347', '#ff7a3d', '#ffd27a', '#3fb8c9'][Math.floor(Math.random() * 4)];
+        cmb.push({ pos: inSlice(0.14), color: tone(hex, 0.55), size: 0.07 + Math.random() * 0.13 });
+      }
+      for (let i = 0; i < 1800; i++) {
+        const t = 0.17 + Math.random() * 0.83;
+        matter.push({ pos: inSlice(t), color: tone(t < 0.34 ? '#7a4fd0' : '#8fb4ff', t < 0.34 ? 0.16 : 0.55), size: 0.035 + Math.random() * (t < 0.34 ? 0.3 : 0.07) });
+      }
+      for (let i = 0; i < 230; i++) {
+        const t = 0.38 + Math.pow(Math.random(), 0.7) * 0.62;
+        const hex = ['#9cc4ff', '#ffd9a0', '#d8b4fe'][Math.floor(Math.random() * 3)];
+        galaxies.push({ pos: inSlice(t), color: tone(hex, 0.95), size: 0.12 + t * t * 0.42 * Math.random() + 0.06 });
+      }
+      createSpriteCloud(scene, 'ageCmb', root, cmb);
+      createSpriteCloud(scene, 'ageMatter', root, matter);
+      createGalaxyField(scene, 'ageGalaxies', root, galaxies);
+      const flash = createSpriteCloud(scene, 'bang', root, [
+        { pos: new Vector3(X(0), 0, 0), color: new Color4(1, 0.85, 0.55, 0.85), size: 2.2 },
+        { pos: new Vector3(X(0), 0, 0), color: new Color4(1, 1, 0.95, 1), size: 0.8 }
+      ]);
+      [['Big Bang', 0.0, -2.7], ['380 mil anos', 0.17, 3.1], ['1ªs estrelas', 0.42, -3.25], ['Hoje: 13,8 bi', 0.9, 4.55]]
+        .forEach(([text, t, y], i) => { createLabel(scene, `ageLbl${i}`, text, root, 0.36).position.set(X(t), y, 0); });
 
       stage.updater = (dt, el) => {
-        origin.scaling.setAll(1 + Math.sin(el * 5) * 0.14);
-        rings.forEach((r, idx) => { r.rotation.x += dt * (0.3 + idx * 0.03); });
+        faceCamera(Math.sin(el * 0.28) * 0.42 - 0.18);
+        flash.visibility = 0.85 + Math.sin(el * 6) * 0.15;
       };
     } else if (mode === 'diameter') {
+      // Universo observável: nós no centro, a teia em volta e a radiação de fundo como limite
       stage.camera.radius = 15.5;
-      const outer = MeshBuilder.CreateSphere('obs_outer', { diameter: 9.2, segments: 28 }, scene);
-      outer.material = stage.mat('obs_o_m', '#38bdf8', 0.16, true);
-      outer.parent = root;
-
-      const mid = MeshBuilder.CreateSphere('obs_mid', { diameter: 6.0, segments: 24 }, scene);
-      mid.material = stage.mat('obs_m_m', '#a855f7', 0.18, true);
-      mid.parent = root;
-
-      const core = MeshBuilder.CreateSphere('obs_core', { diameter: 1.0, segments: 20 }, scene);
-      core.material = stage.mat('obs_c_m', '#f5b942');
-      core.parent = root;
-
-      const eq = stage.ring('obs_eq', 4.7, '#f5b942', 0.05, 0.7);
-      const mer = stage.ring('obs_mer', 4.7, '#38bdf8', 0.04, 0.55);
-      mer.rotation.x = Math.PI / 2;
-
-      stage.updater = (dt) => {
-        outer.rotation.y += dt * 0.14;
-        mid.rotation.y -= dt * 0.22;
-        eq.rotation.y += dt * 0.18;
+      createCmbSphere(scene, 'obs_cmb', root, 10.4);
+      const inner = new TransformNode('obs_web', scene);
+      inner.parent = root;
+      createCosmicWeb(scene, 'obs', inner, OBSERVABLE_WEB);
+      const marker = stage.ring('obs_here', 0.34, '#fff1b8', 0.03, 0.95);
+      createLabel(scene, 'obs_lbl', 'Você está aqui', root, 0.34).position.set(0, -0.95, 0);
+      createLabel(scene, 'obs_lbl2', 'Raio ≈ 46,5 bilhões de anos-luz', root, 0.36).position.set(0, -5.45, 0);
+      stage.updater = (dt, el) => {
+        inner.rotation.y += dt * 0.07;
+        marker.rotation.x = Math.PI / 2 + Math.sin(el) * 0.3;
+        marker.scaling.setAll(1 + Math.sin(el * 3) * 0.12);
       };
     } else {
-      // Teia Cósmica Realista 3D: aglomerados galácticos com halos Fresnel + filamentos curvos orgânicos + gás intergaláctico
-      stage.camera.radius = 15.5;
-      const nodes = [];
-      for (let i = 0; i < 22; i++) {
-        const theta = (i / 22) * Math.PI * 2 * 2.4;
-        const phi = Math.acos(1 - 2 * ((i + 0.5) / 22));
-        const rad = 2.2 + (i % 4) * 1.15;
-        nodes.push(new Vector3(
-          rad * Math.sin(phi) * Math.cos(theta),
-          rad * Math.cos(phi),
-          rad * Math.sin(phi) * Math.sin(theta)
-        ));
-      }
-      stage.web('gal', nodes, {
-        maxDist: 4.3, segments: 12, haloScale: 2.6,
-        diameter: (i) => 0.24 + (i % 3) * 0.1,
-        colors: (i) => (i % 3 === 0 ? '#fde68a' : i % 2 === 0 ? '#f5b942' : '#7dd3fc')
-      });
-      stage.ps('webDust', 480, new Color4(0.68, 0.42, 0.98, 0.45), new Color4(0.35, 0.78, 1.0, 0.4), 95, 5.2, 0.25);
-      stage.updater = (dt) => { root.rotation.y += dt * 0.16; };
+      stage.camera.radius = 14.5;
+      createCosmicWeb(scene, 'gal', root);
+      stage.updater = (dt) => { root.rotation.y += dt * 0.05; };
     }
   }
 
@@ -358,21 +334,10 @@ export function mountStructuresStage(canvas) {
 export function mountPhenomenaStage(canvas) {
   const stage = new MiniStage3D(canvas, 14.5);
 
-  function buildCosmicWeb(count = 22) {
+  function buildCosmicWeb() {
     const { scene, root } = stage;
-    const pts = [];
-    for (let i = 0; i < count; i++) {
-      const a = i * 1.95;
-      const r = 2.0 + (i % 4) * 1.3;
-      pts.push(new Vector3(Math.cos(a) * r, ((i % 5) - 2) * 1.35, Math.sin(a) * r));
-    }
-    stage.web('cw', pts, {
-      maxDist: 4.4, segments: 10, haloScale: 2.6,
-      diameter: () => 0.28,
-      colors: (i) => (i % 3 === 0 ? '#fde68a' : '#38bdf8')
-    });
-    stage.ps('cwDust', 450, new Color4(0.68, 0.42, 0.98, 0.45), new Color4(0.35, 0.78, 1.0, 0.4), 90, 5.0, 0.25);
-    stage.updater = (dt) => { root.rotation.y += dt * 0.2; };
+    createCosmicWeb(scene, 'cw', root);
+    stage.updater = (dt) => { root.rotation.y += dt * 0.05; };
   }
 
   function show(id) {
@@ -383,22 +348,24 @@ export function mountPhenomenaStage(canvas) {
     switch (id) {
       // ==================== CORPOS CELESTES (15) ====================
       case 'estrelas': {
-        // Todos os tipos espectrais lado a lado em escala comparativa: Supergigante Azul -> Gigante Vermelha -> Sol -> Anã Vermelha -> Anã Branca -> Anã Marrom
-        stage.camera.radius = 17.5;
+        // Em ordem de tamanho (escala comprimida para caberem juntas), sempre de frente para a câmera
+        stage.camera.radius = 15.5;
         const specs = [
-          { x: -5.4, d: 3.1, col: '#60a5fa' }, // Supergigante Azul (O/B)
-          { x: -2.0, d: 2.5, col: '#ef4444' }, // Gigante Vermelha (M)
-          { x: 0.9, d: 1.45, col: '#f5b942' }, // Anã Amarela (Sol - G)
-          { x: 2.9, d: 0.95, col: '#f97316' }, // Anã Vermelha (M)
-          { x: 4.4, d: 0.52, col: '#f8fafc' }, // Anã Branca
-          { x: 5.7, d: 0.72, col: '#7c2d12' }  // Anã Marrom
+          { x: -4.6, d: 3.5, col: '#5b9dff', name: 'Supergigante azul', y: -3.15, opt: { cells: 9, spots: 0.15, activity: 1.3 } },
+          { x: -1.25, d: 2.7, col: '#f0442e', name: 'Gigante vermelha', y: 2.45, opt: { cells: 3.2, spots: 0.35, activity: 0.9 } },
+          { x: 1.45, d: 1.55, col: '#ffb02e', name: 'Sol (anã amarela)', y: -2.0, opt: { cells: 9, spots: 0.9 } },
+          { x: 3.25, d: 1.0, col: '#ff6a2a', name: 'Anã vermelha', y: 1.6, opt: { cells: 5, spots: 1, activity: 1.4 } },
+          { x: 4.55, d: 0.42, col: '#dbe8ff', name: 'Anã branca', y: -1.25, opt: { cells: 8, spots: 0, activity: 0.3 } },
+          { x: 5.55, d: 0.72, col: '#8a3418', name: 'Anã marrom', y: 2.5, opt: { cells: 2.4, spots: 0.5, activity: 0.15 } }
         ];
         const stars = specs.map((s, i) => {
-          const st = buildLivingStar(scene, `st_${i}`, s.d, s.col, root);
+          const st = buildLivingStar(scene, `st_${i}`, s.d, s.col, root, s.opt);
           st.mesh.position.x = s.x;
+          createLabel(scene, `stl_${i}`, s.name, root, 0.33).position.set(s.x, s.y, 0);
           return st;
         });
         stage.updater = (dt, el) => {
+          root.rotation.y = -stage.camera.alpha - Math.PI / 2 + Math.sin(el * 0.25) * 0.1;
           stars.forEach((st) => st.animate(dt, el));
         };
         break;
@@ -669,7 +636,7 @@ export function mountPhenomenaStage(canvas) {
       }
 
       case 'teia-cosmica': {
-        buildCosmicWeb(24);
+        buildCosmicWeb();
         break;
       }
 
@@ -908,87 +875,112 @@ export function mountCompositionStage(canvas) {
     stage.clear();
     const { scene, root } = stage;
 
+    const tone = (hex, a) => Color4.FromColor3(Color3.FromHexString(hex), a);
+    const dir = () => new Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize();
+
     if (key === 'energia-escura') {
-      const shells = [];
-      for (let i = 0; i < 3; i++) {
-        const sp = MeshBuilder.CreateSphere(`de_${i}`, { diameter: 5.6, segments: 18 }, scene);
-        sp.material = stage.mat(`dem_${i}`, '#a855f7', 0.24 - i * 0.05, true);
+      // Expansão acelerada: as galáxias se afastam cada vez mais depressa e avermelham (redshift)
+      stage.camera.radius = 13.5;
+      createHubbleFlow(scene, 'deFlow', root);
+      const grids = [0, 1, 2].map((i) => {
+        const sp = MeshBuilder.CreateSphere(`de_${i}`, { diameter: 2, segments: 8 }, scene);
+        sp.material = stage.mat(`dem_${i}`, '#7c5cff', 0.1, true);
         sp.parent = root;
-        shells.push(sp);
-      }
-      stage.ps('dePs', 600, new Color4(0.66, 0.33, 0.97, 0.85), new Color4(0.5, 0.55, 1.0, 0.65), 160, 2.0, 4.4);
+        return sp;
+      });
       stage.updater = (dt, el) => {
-        shells.forEach((s, idx) => {
-          const phase = (el * 0.22 + idx / 3) % 1;
-          s.scaling.setAll(0.55 + phase * 1.1);
-          s.material.alpha = Math.sin(phase * Math.PI) * 0.28; // some antes de reiniciar
-          s.rotation.y += dt * 0.2;
+        root.rotation.y += dt * 0.04;
+        grids.forEach((g, i) => {
+          const life = (el * 0.055 + i / 3) % 1;
+          g.scaling.setAll(0.55 * Math.exp(life * 2.5));
+          g.material.alpha = Math.sin(life * Math.PI) * 0.045;
         });
       };
     } else if (key === 'materia-escura') {
-      const core = MeshBuilder.CreateSphere('dm_gal', { diameter: 1.5, segments: 20 }, scene);
-      core.material = stage.mat('dm_gm', '#fde68a');
-      core.scaling.y = 0.35;
-      core.parent = root;
-      const disk = stage.ring('dm_disk', 2.4, '#f5b942', 0.22, 0.65);
-      disk.scaling.y = 0.18;
-      const halo = MeshBuilder.CreateSphere('dm_halo', { diameter: 7.8, segments: 24 }, scene);
-      halo.material = stage.mat('dm_hm', '#38bdf8', 0.22, true);
-      halo.parent = root;
-      stage.ps('dmPs', 550, new Color4(0.22, 0.74, 0.97, 0.75), new Color4(0.4, 0.5, 1.0, 0.5), 130, 4.0, 0.4);
-      stage.updater = (dt) => { halo.rotation.y += dt * 0.22; disk.rotation.y += dt * 0.9; };
+      // Galáxia visível mergulhada num halo muito maior, que não emite luz (representado em azul)
+      createSpiralGalaxy(scene, 'dm_gal', root, { radius: 3.1, arms: 2, count: 1700 });
+      const halo = [];
+      for (let i = 0; i < 3600; i++) {
+        const r = 0.6 + Math.pow(Math.random(), 1.5) * 5.2;
+        halo.push({ pos: dir().scale(r), color: tone(Math.random() < 0.5 ? '#2f7de0' : '#5b5fe0', 0.34), size: 0.05 + Math.random() * 0.1 });
+      }
+      const haloGas = Array.from({ length: 90 }, () => ({ pos: dir().scale(Math.random() * 4.2), color: tone('#2b57c4', 0.05), size: 1.2 + Math.random() * 1.6 }));
+      const haloNode = new TransformNode('dm_halo', scene);
+      haloNode.parent = root;
+      createSpriteCloud(scene, 'dm_haloGas', haloNode, haloGas, true);
+      createSpriteCloud(scene, 'dm_haloDust', haloNode, halo);
+      root.rotation.x = -0.55;
+      stage.updater = (dt) => {
+        root.getChildMeshes(true, (m) => m.name === 'dm_gal').forEach((m) => { m.rotation.y += dt * 0.22; });
+        haloNode.rotation.y -= dt * 0.04;
+      };
     } else if (key === 'materia-barionica') {
-      const nuc = MeshBuilder.CreateSphere('bar_nuc', { diameter: 1.9, segments: 24 }, scene);
-      nuc.material = stage.mat('bar_nm', '#f5b942');
-      nuc.parent = root;
-      const orbits = [
-        { r: 3.4, rx: 0.4, rz: 0.2, speed: 2.2 },
-        { r: 4.2, rx: -0.7, rz: 0.6, speed: -1.8 },
-        { r: 5.0, rx: 0.9, rz: -0.5, speed: 1.5 }
-      ];
-      const electrons = orbits.map((o, idx) => {
-        const ring = stage.ring(`bo_${idx}`, o.r, '#fde68a', 0.035, 0.48);
-        ring.rotation.x = o.rx;
-        ring.rotation.z = o.rz;
-        const el = MeshBuilder.CreateSphere(`be_${idx}`, { diameter: 0.48, segments: 14 }, scene);
-        el.material = stage.mat(`bem_${idx}`, '#38bdf8');
-        el.parent = ring;
-        return { el, r: o.r, speed: o.speed, phase: idx * 2.1 };
-      });
+      // Matéria comum: nuvem de gás, estrelas e um planeta
+      stage.camera.radius = 13;
+      createNebulaPuff(scene, 'bar_gas', root, { radius: 3.4, colors: ['#be4bd6', '#e0567a', '#3f8fe0'], count: 90, alpha: 0.045 });
+      const sun = buildLivingStar(scene, 'bar_sun', 2.3, '#ffb02e', root);
+      const giant = buildLivingStar(scene, 'bar_blue', 1.0, '#6aa8ff', root);
+      giant.mesh.position.set(-3.6, 1.7, 1.2);
+      const orbit = new TransformNode('bar_orbit', scene);
+      orbit.parent = root;
+      const earth = buildLivingEarth(scene, 'bar_earth', 0.9, orbit);
+      const path = stage.ring('bar_path', 3.4, '#7d9be0', 0.012, 0.28);
+      path.parent = root;
       stage.updater = (dt, t) => {
-        electrons.forEach((e) => {
-          const a = t * e.speed + e.phase;
-          e.el.position.set(Math.cos(a) * e.r, 0, Math.sin(a) * e.r);
-        });
+        sun.animate(dt, t);
+        giant.animate(dt, t);
+        earth.animate?.(dt, t);
+        (earth.mesh || earth.root)?.position.set(Math.cos(t * 0.45) * 3.4, 0, Math.sin(t * 0.45) * 3.4);
+        root.rotation.y += dt * 0.06;
       };
     } else if (key === 'teia-cosmica') {
-      const pts = [];
-      for (let i = 0; i < 20; i++) {
-        const a = i * 1.9;
-        const r = 2.0 + (i % 4) * 1.25;
-        pts.push(new Vector3(Math.cos(a) * r, ((i % 5) - 2) * 1.4, Math.sin(a) * r));
-      }
-      stage.web('tw', pts, {
-        maxDist: 4.5, segments: 10, haloScale: 2.6,
-        diameter: () => 0.28,
-        colors: (i) => (i % 3 === 0 ? '#fde68a' : '#38bdf8')
-      });
-      stage.ps('twDust', 420, new Color4(0.68, 0.42, 0.98, 0.45), new Color4(0.35, 0.78, 1.0, 0.4), 85, 5.0, 0.25);
-      stage.updater = (dt) => { root.rotation.y += dt * 0.2; };
+      createCosmicWeb(scene, 'tw', root);
+      stage.updater = (dt) => { root.rotation.y += dt * 0.05; };
     } else {
-      const matter = MeshBuilder.CreateSphere('mat_p', { diameter: 1.2, segments: 20 }, scene);
-      matter.material = stage.mat('mat_pm', '#f5b942');
-      matter.parent = root;
-      const anti = MeshBuilder.CreateSphere('ant_p', { diameter: 1.2, segments: 20 }, scene);
-      anti.material = stage.mat('ant_pm', '#ef4444');
-      anti.parent = root;
-      const ring = stage.ring('ann_ring', 3.2, '#fb7185', 0.04, 0.55);
+      // Aniquilação: partícula e antipartícula espiralam, colidem e viram dois fótons gama
+      stage.camera.radius = 13;
+      const body = (name, hex) => {
+        const node = new TransformNode(name, scene);
+        node.parent = root;
+        createSpriteCloud(scene, `${name}_glow`, node, [
+          { pos: Vector3.Zero(), color: tone(hex, 0.45), size: 2.1 },
+          { pos: Vector3.Zero(), color: tone(hex, 1), size: 0.8 },
+          { pos: Vector3.Zero(), color: new Color4(1, 1, 1, 0.9), size: 0.3 }
+        ]);
+        return node;
+      };
+      const matter = body('mat_p', '#f5b942');
+      const anti = body('ant_p', '#e14bd0');
+      const trail = (name, hex, sign) => {
+        const items = Array.from({ length: 150 }, (_, i) => {
+          const u = i / 150, r = 0.25 + u * 4.3, a = u * 9;
+          return { pos: new Vector3(Math.cos(a) * r * sign, 0, Math.sin(a) * r * sign), color: tone(hex, 0.45 * (1 - u * 0.6)), size: 0.05 + 0.06 * (1 - u) };
+        });
+        return createSpriteCloud(scene, name, root, items);
+      };
+      trail('mat_tr', '#f5b942', 1);
+      trail('ant_tr', '#e14bd0', -1);
+      const photons = [1, -1].map((sign) => createStream(scene, `gamma${sign}`, root, {
+        direction: new Vector3(0.25 * sign, sign, 0), spread: 0.015, length: 6.5,
+        colors: ['#e9fbff', '#8be9fd'], count: 260, size: [0.1, 0.24], speed: 0.9, alpha: 0.9
+      }));
+      const flash = createSpriteCloud(scene, 'ann_flash', root, [{ pos: Vector3.Zero(), color: new Color4(0.9, 0.96, 1, 1), size: 3.6 }]);
+      let previous = 0;
+      root.rotation.x = -0.7;
       stage.updater = (dt, el) => {
-        const r = 1.3 + Math.abs(Math.sin(el * 1.4)) * 2.2;
-        const a = el * 2.6;
+        const cycle = (el % 4) / 4; // 0 → 0,72 aproximação; depois, fótons
+        const u = Math.max(0, 1 - cycle / 0.72);
+        const r = 0.25 + u * 4.3, a = u * 9;
         matter.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
         anti.position.set(-Math.cos(a) * r, 0, -Math.sin(a) * r);
-        ring.scaling.setAll(0.6 + (r / 3.5) * 0.6);
+        const burst = cycle >= 0.72;
+        matter.getChildMeshes().forEach((m) => m.setEnabled(!burst));
+        anti.getChildMeshes().forEach((m) => m.setEnabled(!burst));
+        photons.forEach((p) => p.setEnabled(burst));
+        flash.visibility = burst ? Math.max(0, 1 - (cycle - 0.72) / 0.18) : 0;
+        flash.setEnabled(burst);
+        if (burst && previous < 0.72) spawnShockwave(scene, Vector3.Zero(), '#bdefff', 7, 0.9);
+        previous = cycle;
       };
     }
   }
